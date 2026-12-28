@@ -12,4 +12,7 @@ class ARCTICWILDERNESS_API AArcticGameMode : public AGameModeBase
 
 public:
     AArcticGameMode();
+
+protected:
+    virtual void StartPlay() override;
 };
