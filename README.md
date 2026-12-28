@@ -14,7 +14,7 @@ The experience is about atmosphere, scale, weather, terrain, and physical intera
 - First-person movement foundation and shared wind-state subsystem.
 - Unreal Procedural Mesh Component plugin enabled for the generated geometry.
 
-The environment is intentionally a **greybox**. Vertex colours and geometry are structural placeholders; authored snow/ice materials, collision refinement, lighting, weather effects, and audio are future milestones.
+The environment is intentionally a **greybox**. Vertex colours and geometry are structural placeholders; authored snow/ice materials, collision refinement, regional weather effects, and environmental audio are future milestones. A basic polar sun, sky-atmosphere, skylight, and height-fog setup is included as a lighting baseline.
 
 ## Experience pillars
 
