@@ -23,7 +23,7 @@ Environmental systems share one authoritative weather state. Wind direction, spe
 
 - `AArcticPlayerCharacter`: first-person camera, basic movement bindings, smoothed wind-driven camera lean/drift, a lightweight breath-puff mesh, a goggles overlay with frost/rim snow/condensation, alternating walking footprints, and high-speed grounded snow-trail spawning.
 - `AArcticFootprint` and `AArcticSnowTrail`: non-colliding procedural imprints. Footprints form a compressed sole with a raised powder lip; faster movement forms a shallow trough with powder berms on either side. These are local visual meshes, not physical terrain displacement.
-- `UArcticWeatherSubsystem`: shared wind/shelter state, ambient air temperature (default -18°C), and Blueprint-adjustable snowfall intensity (default 0.35).
+- `UArcticWeatherSubsystem`: shared regional weather presets (`Clear`, `LightSnow`, `Snowfall`, `Blizzard`) with smoothed wind direction/speed, gust, air temperature, snowfall intensity, and visibility targets. The valley advances transitions; snowfall, vegetation, camera, snow accumulation, and fog consume the same state. Forest shelter attenuates player-local exposure.
 - `AArcticGameMode`: selects the first-person pawn, creates the initial test environment, and provides a player start when the map has none.
 - `AArcticTestValley`: runtime-generated 1 km² terrain mesh, frozen lake plane, branching movement/stress-driven ice-crack meshes, a temperature-derived illustrative ice-thickness value, low-poly conifer geometry, and a low-frequency regional snow-deposit model. Deposit depth responds to snowfall intensity, cold, wind scour, gust redistribution, and approximate nearby tree shelter. The drift mesh updates in place; it is not physical terrain deformation or persistent save data. `OnIceCrackGenerated` is a Blueprint event hook for future creaking audio and surface feedback.
 - `UArcticWeatherSubsystem`: shared wind direction, speed, and gust state exposed to Blueprint.\n- `AArcticSnowfall`: a 420-particle camera-facing snowfall field. It reads the shared wind/gust state and updates one combined procedural mesh; flakes have no individual physics or collision.
@@ -39,7 +39,7 @@ The current generated layout is the first structural step:
 - A compact procedural conifer grouping.
 - First-person spawn point.
 
-The first wind-driven snowfall pass, forest shelter estimate, subtle first-person camera wind response, cold-air breath prototype, first-person goggles frost/snow/condensation overlay, and stress-driven frozen-lake crack prototype are now present. Next work should add authored snow/ice materials and improve regional storm transitions. The calmer pocket and active blizzard need to become distinct regional weather volumes rather than hard-coded visual labels.
+The first wind-driven snowfall pass, forest shelter estimate, subtle first-person camera wind response, cold-air breath prototype, first-person goggles frost/snow/condensation overlay, stress-driven frozen-lake crack prototype, and shared regional weather transitions are now present. Weather presets currently apply globally; distinct spatial weather volumes and authored snow/ice materials remain future work.
 
 ## Simulation tiers
 
