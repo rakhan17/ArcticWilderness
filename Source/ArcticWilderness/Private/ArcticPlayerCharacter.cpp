@@ -3,7 +3,8 @@
 #include "ArcticSnowTrail.h"
 #include "ArcticWeatherSubsystem.h"
 #include "ArcticAudioEnvironment.h"
-#include "ArcticPauseWidget.h"\n#include "ArcticMainMenuWidget.h"
+#include "ArcticPauseWidget.h"
+#include "ArcticMainMenuWidget.h"
 
 #include "Camera/CameraComponent.h"
 #include "Kismet/GameplayStatics.h"
