@@ -1,0 +1,35 @@
+# Unreal Engine generated files
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+.idea/
+.vscode/
+*.sln
+*.suo
+*.xcodeproj/
+*.xcworkspace/
+*.xcuserstate
+*.ipa
+*.dSYM/
+*.app/
+*.dmg
+*.zip
+*.log
+*.tmp
+
+# OS/editor
+.DS_Store
+Thumbs.db
+*.swp
+
+# Local build configuration and secrets
+.env
+.env.*
+!.env.example
+*.p12
+*.mobileprovision
+*.cer
+*.privatekey
+*.pem
