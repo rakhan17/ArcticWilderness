@@ -11,6 +11,7 @@
 #include "UObject/ConstructorHelpers.h"
 #include "Components/InputComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/SpringArmComponent.h"
 #include "Engine/World.h"
 #include "Engine/EngineTypes.h"
 
@@ -27,10 +28,20 @@ AArcticPlayerCharacter::AArcticPlayerCharacter()
     GetCharacterMovement()->BrakingDecelerationWalking = 1400.0f;
     GetCharacterMovement()->AirControl = 0.25f;
 
+    // Keep player look rotation on the boom and apply environmental sway locally
+    // to the camera. This prevents wind response from fighting controller rotation.
+    CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
+    CameraBoom->SetupAttachment(GetCapsuleComponent());
+    CameraBoom->TargetArmLength = 0.0f;
+    CameraBoom->SocketOffset = FVector(0.0f, 0.0f, 64.0f);
+    CameraBoom->bUsePawnControlRotation = true;
+    CameraBoom->bDoCollisionTest = false;
+
     FirstPersonCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FirstPersonCamera"));
-    FirstPersonCamera->SetupAttachment(GetCapsuleComponent());
-    FirstPersonCamera->SetRelativeLocation(FVector(0.0f, 0.0f, 64.0f));
-    FirstPersonCamera->bUsePawnControlRotation = true;
+    FirstPersonCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
+    FirstPersonCamera->SetRelativeLocation(FVector::ZeroVector);
+    FirstPersonCamera->SetRelativeRotation(FRotator::ZeroRotator);
+    FirstPersonCamera->bUsePawnControlRotation = false;
     CameraBaseLocation = FirstPersonCamera->GetRelativeLocation();
 
     BreathMesh = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("BreathMesh"));
