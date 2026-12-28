@@ -37,11 +37,19 @@ AArcticPlayerCharacter::AArcticPlayerCharacter()
     BreathMesh->SetCastShadow(false);
     BreathMesh->SetReceivesDecals(false);
 
+    GogglesMesh = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("GogglesOverlayMesh"));
+    GogglesMesh->SetupAttachment(FirstPersonCamera);
+    GogglesMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    GogglesMesh->SetGenerateOverlapEvents(false);
+    GogglesMesh->SetCastShadow(false);
+    GogglesMesh->SetReceivesDecals(false);
+
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> BreathMaterial(
         TEXT("/Engine/EngineMaterials/DefaultParticle.DefaultParticle"));
     if (BreathMaterial.Succeeded())
     {
         BreathMesh->SetMaterial(0, BreathMaterial.Object);
+        GogglesMesh->SetMaterial(0, BreathMaterial.Object);
     }
 }
 
@@ -50,6 +58,7 @@ void AArcticPlayerCharacter::Tick(const float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     UpdateWindResponse(DeltaSeconds);
     UpdateBreath(DeltaSeconds);
+    UpdateGoggles(DeltaSeconds);
 
     const FVector Velocity = GetVelocity();
     const FVector HorizontalVelocity(Velocity.X, Velocity.Y, 0.0f);
@@ -260,6 +269,150 @@ void AArcticPlayerCharacter::RebuildBreathMesh(const float ColdFactor)
     {
         BreathMesh->CreateMeshSection_LinearColor(0, Vertices, Triangles, Normals, UVs, Colors, Tangents, false);
         bBreathMeshCreated = true;
+    }
+}
+
+
+void AArcticPlayerCharacter::UpdateGoggles(const float DeltaSeconds)
+{
+    if (!GogglesMesh || !GetWorld())
+    {
+        return;
+    }
+
+    const UArcticWeatherSubsystem* Weather = GetWorld()->GetSubsystem<UArcticWeatherSubsystem>();
+    if (!Weather)
+    {
+        return;
+    }
+
+    const float TemperatureC = Weather->GetAirTemperatureC();
+    const float ColdFactor = FMath::Clamp((4.0f - TemperatureC) / 28.0f, 0.0f, 1.0f);
+    const float WindSpeed = Weather->GetWindSpeed();
+    const float WindFactor = FMath::Clamp(WindSpeed / 850.0f, 0.0f, 1.0f);
+    const float MovementFactor = FMath::Clamp(GetVelocity().Size2D() / 360.0f, 0.0f, 1.0f);
+
+    // Frost builds slowly in cold air; stronger exposed wind clears loose surface snow.
+    const float FrostTarget = ColdFactor * 0.72f;
+    GoggleFrostAmount = FMath::FInterpTo(GoggleFrostAmount, FrostTarget, DeltaSeconds, 0.12f);
+    const float SnowBuildRate = (1.0f - WindFactor) * (0.018f + ColdFactor * 0.035f);
+    const float SnowClearRate = WindFactor * 0.16f;
+    GoggleSnowAmount = FMath::Clamp(
+        GoggleSnowAmount + (SnowBuildRate - SnowClearRate) * DeltaSeconds, 0.0f, 0.82f);
+
+    // Warm breath and exertion briefly fog the inner lens; cold and airflow dissipate it.
+    const float CondensationTarget = FMath::Clamp(
+        (0.12f + MovementFactor * 0.46f) * (1.0f - ColdFactor * 0.48f), 0.0f, 0.55f);
+    const float CondensationSpeed = WindFactor > 0.35f ? 1.5f : 0.38f;
+    GoggleCondensationAmount = FMath::FInterpTo(
+        GoggleCondensationAmount, CondensationTarget, DeltaSeconds, CondensationSpeed);
+
+    GogglesUpdateAccumulator += DeltaSeconds;
+    if (GogglesUpdateAccumulator >= 0.12f)
+    {
+        GogglesUpdateAccumulator = 0.0f;
+        RebuildGogglesMesh(GoggleFrostAmount, GoggleSnowAmount, GoggleCondensationAmount);
+    }
+}
+
+void AArcticPlayerCharacter::RebuildGogglesMesh(
+    const float FrostAmount, const float SnowAmount, const float CondensationAmount)
+{
+    if (!GogglesMesh)
+    {
+        return;
+    }
+
+    TArray<FVector> Vertices;
+    TArray<int32> Triangles;
+    TArray<FVector> Normals;
+    TArray<FVector2D> UVs;
+    TArray<FLinearColor> Colors;
+    TArray<FProcMeshTangent> Tangents;
+
+    auto AddQuad = [&](const FVector& A, const FVector& B, const FVector& C, const FVector& D,
+                       const FLinearColor& Color)
+    {
+        const int32 Base = Vertices.Num();
+        Vertices.Append({A, B, C, D});
+        Triangles.Append({Base, Base + 2, Base + 1, Base, Base + 3, Base + 2});
+        for (int32 Index = 0; Index < 4; ++Index)
+        {
+            Normals.Add(FVector(-1.0f, 0.0f, 0.0f));
+            UVs.Add(FVector2D(Index == 1 || Index == 2 ? 1.0f : 0.0f, Index >= 2 ? 1.0f : 0.0f));
+            Colors.Add(Color);
+        }
+    };
+
+    // Approximate inner lens boundary in camera-local coordinates; central view stays open.
+    constexpr float LensDepth = 36.0f;
+    constexpr float HalfWidth = 22.0f;
+    constexpr float HalfHeight = 12.4f;
+    constexpr float Frame = 1.15f;
+    const FLinearColor FrameColor(0.018f, 0.026f, 0.034f, 0.92f);
+    AddQuad(FVector(LensDepth, -HalfWidth, HalfHeight - Frame),
+            FVector(LensDepth, HalfWidth, HalfHeight - Frame),
+            FVector(LensDepth, HalfWidth, HalfHeight),
+            FVector(LensDepth, -HalfWidth, HalfHeight), FrameColor);
+    AddQuad(FVector(LensDepth, -HalfWidth, -HalfHeight),
+            FVector(LensDepth, HalfWidth, -HalfHeight),
+            FVector(LensDepth, HalfWidth, -HalfHeight + Frame),
+            FVector(LensDepth, -HalfWidth, -HalfHeight + Frame), FrameColor);
+    AddQuad(FVector(LensDepth, -HalfWidth, -HalfHeight + Frame),
+            FVector(LensDepth, -HalfWidth + Frame, -HalfHeight + Frame),
+            FVector(LensDepth, -HalfWidth + Frame, HalfHeight - Frame),
+            FVector(LensDepth, -HalfWidth, HalfHeight - Frame), FrameColor);
+    AddQuad(FVector(LensDepth, HalfWidth - Frame, -HalfHeight + Frame),
+            FVector(LensDepth, HalfWidth, -HalfHeight + Frame),
+            FVector(LensDepth, HalfWidth, HalfHeight - Frame),
+            FVector(LensDepth, HalfWidth - Frame, HalfHeight - Frame), FrameColor);
+
+    // Frost crystals form irregular pale strips along the inside of the lens rim.
+    const float FrostAlpha = FrostAmount * 0.38f;
+    for (int32 Segment = 0; Segment < 14; ++Segment)
+    {
+        const float Y = -HalfWidth + 2.0f + Segment * 3.05f;
+        const float Width = FMath::FRandRange(0.65f, 1.55f);
+        const float Height = FMath::FRandRange(0.45f, 1.35f) * FrostAmount;
+        const float Z = HalfHeight - Frame - FMath::FRandRange(0.1f, 0.55f);
+        AddQuad(FVector(LensDepth - 0.15f, Y, Z - Height),
+                FVector(LensDepth - 0.15f, Y + Width, Z - Height * 0.55f),
+                FVector(LensDepth - 0.15f, Y + Width * 0.72f, Z + Height),
+                FVector(LensDepth - 0.15f, Y + Width * 0.18f, Z + Height * 0.7f),
+                FLinearColor(0.72f, 0.88f, 1.0f, FrostAlpha));
+    }
+
+    // Loose snow gathers at the upper rim and is gradually blown away by strong wind.
+    if (SnowAmount > 0.01f)
+    {
+        AddQuad(FVector(LensDepth - 0.25f, -HalfWidth + 1.0f, HalfHeight - Frame - SnowAmount * 1.8f),
+                FVector(LensDepth - 0.25f, HalfWidth - 1.0f, HalfHeight - Frame - SnowAmount * 1.8f),
+                FVector(LensDepth - 0.25f, HalfWidth - 1.0f, HalfHeight - Frame + 0.15f),
+                FVector(LensDepth - 0.25f, -HalfWidth + 1.0f, HalfHeight - Frame + 0.15f),
+                FLinearColor(0.78f, 0.88f, 0.96f, SnowAmount * 0.62f));
+    }
+
+    // Condensation is kept near the lower corners so it never obscures the main view.
+    for (int32 Side = 0; Side < 2; ++Side)
+    {
+        const float Y = Side == 0 ? -HalfWidth + 4.0f : HalfWidth - 4.0f;
+        const float Radius = 2.0f + CondensationAmount * 4.0f;
+        const float Z = -HalfHeight + 3.2f;
+        const FLinearColor Moisture(0.72f, 0.84f, 0.92f, CondensationAmount * 0.19f);
+        AddQuad(FVector(LensDepth - 0.35f, Y - Radius, Z - Radius * 0.5f),
+                FVector(LensDepth - 0.35f, Y + Radius, Z - Radius * 0.5f),
+                FVector(LensDepth - 0.35f, Y + Radius, Z + Radius * 0.5f),
+                FVector(LensDepth - 0.35f, Y - Radius, Z + Radius * 0.5f), Moisture);
+    }
+
+    if (bGogglesMeshCreated)
+    {
+        GogglesMesh->UpdateMeshSection_LinearColor(0, Vertices, Normals, UVs, Colors, Tangents);
+    }
+    else
+    {
+        GogglesMesh->CreateMeshSection_LinearColor(0, Vertices, Triangles, Normals, UVs, Colors, Tangents, false);
+        bGogglesMeshCreated = true;
     }
 }
 
