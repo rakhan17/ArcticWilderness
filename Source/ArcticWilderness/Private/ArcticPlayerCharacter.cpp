@@ -3,7 +3,7 @@
 #include "ArcticSnowTrail.h"
 #include "ArcticWeatherSubsystem.h"
 #include "ArcticAudioEnvironment.h"
-#include "ArcticPauseWidget.h"
+#include "ArcticPauseWidget.h"\n#include "ArcticMainMenuWidget.h"
 
 #include "Camera/CameraComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -83,6 +83,23 @@ void AArcticPlayerCharacter::BeginPlay()
     {
         AudioEnvironment = Cast<AArcticAudioEnvironment>(
             UGameplayStatics::GetActorOfClass(GetWorld(), AArcticAudioEnvironment::StaticClass()));
+    }
+
+    if (APlayerController* Controller = Cast<APlayerController>(GetController()))
+    {
+        MainMenuWidget = CreateWidget<UArcticMainMenuWidget>(Controller, UArcticMainMenuWidget::StaticClass());
+        if (MainMenuWidget)
+        {
+            MainMenuWidget->AddToViewport(100);
+            Controller->bShowMouseCursor = true;
+            FInputModeUIOnly InputMode;
+            InputMode.SetWidgetToFocus(MainMenuWidget->TakeWidget());
+            InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+            Controller->SetInputMode(InputMode);
+            GetCharacterMovement()->DisableMovement();
+            Controller->SetIgnoreLookInput(true);
+            Controller->SetIgnoreMoveInput(true);
+        }
     }
 }
 
@@ -552,6 +569,25 @@ void AArcticPlayerCharacter::TogglePause()
     }
 
     UGameplayStatics::SetGamePaused(GetWorld(), true);
+}
+
+void AArcticPlayerCharacter::StartExploration()
+{
+    if (APlayerController* Controller = Cast<APlayerController>(GetController()))
+    {
+        if (MainMenuWidget)
+        {
+            MainMenuWidget->RemoveFromParent();
+            MainMenuWidget = nullptr;
+        }
+        Controller->bShowMouseCursor = false;
+        FInputModeGameOnly InputMode;
+        InputMode.SetConsumeCaptureMouseDown(true);
+        Controller->SetInputMode(InputMode);
+        Controller->SetIgnoreLookInput(false);
+        Controller->SetIgnoreMoveInput(false);
+        GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+    }
 }
 
 void AArcticPlayerCharacter::ResumeFromPause()
