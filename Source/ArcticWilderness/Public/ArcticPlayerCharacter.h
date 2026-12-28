@@ -6,6 +6,16 @@
 
 class UCameraComponent;
 class UInputComponent;
+class UProceduralMeshComponent;
+
+struct FArcticBreathPuff
+{
+    FVector Location = FVector::ZeroVector;
+    FVector Velocity = FVector::ZeroVector;
+    float Age = 0.0f;
+    float Lifetime = 1.8f;
+    float Size = 8.0f;
+};
 
 /**
  * Minimal first-person pawn foundation with keyboard and mouse fallback input.
@@ -33,8 +43,13 @@ protected:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
     TObjectPtr<UCameraComponent> FirstPersonCamera;
 
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Arctic|Breath")
+    TObjectPtr<UProceduralMeshComponent> BreathMesh;
+
 private:
     void UpdateWindResponse(float DeltaSeconds);
+    void UpdateBreath(float DeltaSeconds);
+    void RebuildBreathMesh(float ColdFactor);
 
     UPROPERTY(EditDefaultsOnly, Category = "Arctic|Wind", meta = (ClampMin = "0.0", ClampMax = "3.0"))
     float WindCameraSwayDegrees = 1.35f;
@@ -46,6 +61,9 @@ private:
     FRotator WindSwayRotation = FRotator::ZeroRotator;
     FVector WindSwayLocation = FVector::ZeroVector;
     float WindGustPhase = 0.0f;
+    float BreathAccumulator = 0.0f;
+    bool bBreathMeshCreated = false;
+    TArray<FArcticBreathPuff> BreathPuffs;
     float FootstepAccumulator = 0.0f;
     bool bNextFootLeft = true;
 };
