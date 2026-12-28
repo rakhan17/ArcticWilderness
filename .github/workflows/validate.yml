@@ -64,7 +64,7 @@ jobs:
 
           snowfall = Path("Source/ArcticWilderness/Private/ArcticSnowfall.cpp").read_text()
           assert "UpdateMeshSection_LinearColor" in snowfall
-          assert "GetWindDirection" in snowfall and "GetWindSpeed" in snowfall
+          assert "GetWeatherAtLocation" in snowfall and "LocalWeather.WindDirection" in snowfall
           valley = Path("Source/ArcticWilderness/Private/ArcticTestValley.cpp").read_text()
           valley_header = Path("Source/ArcticWilderness/Public/ArcticTestValley.h").read_text()
           assert "BuildSnowDrifts" in valley and "GetBaseWindSpeed" in valley
