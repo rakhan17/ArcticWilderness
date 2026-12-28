@@ -4,6 +4,7 @@
 #include "ArcticTestValley.h"
 #include "ArcticSnowfall.h"
 #include "ArcticWeatherZone.h"
+#include "ArcticAudioEnvironment.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerStart.h"
@@ -28,6 +29,12 @@ void AArcticGameMode::StartPlay()
 
         World->SpawnActor<AArcticSnowfall>(
             AArcticSnowfall::StaticClass(),
+            FVector::ZeroVector,
+            FRotator::ZeroRotator,
+            SpawnParams);
+
+        World->SpawnActor<AArcticAudioEnvironment>(
+            AArcticAudioEnvironment::StaticClass(),
             FVector::ZeroVector,
             FRotator::ZeroRotator,
             SpawnParams);
