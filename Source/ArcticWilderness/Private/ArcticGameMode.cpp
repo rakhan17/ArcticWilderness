@@ -4,7 +4,7 @@
 #include "ArcticTestValley.h"
 #include "ArcticSnowfall.h"
 #include "ArcticWeatherZone.h"
-#include "ArcticAudioEnvironment.h"
+#include "ArcticAudioEnvironment.h"\n#include "ArcticMenuCabin.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerStart.h"
@@ -26,6 +26,13 @@ void AArcticGameMode::StartPlay()
             AArcticTestValley::StaticClass(),
             FVector::ZeroVector,
             FRotator::ZeroRotator,
+            SpawnParams);
+
+        // Place the menu cabin along the player's initial view direction.
+        World->SpawnActor<AArcticMenuCabin>(
+            AArcticMenuCabin::StaticClass(),
+            FVector(1450.0f, 1015.0f, 260.0f),
+            FRotator(0.0f, 215.0f, 0.0f),
             SpawnParams);
 
         World->SpawnActor<AArcticSnowfall>(
