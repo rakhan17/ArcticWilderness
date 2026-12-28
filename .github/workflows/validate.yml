@@ -106,6 +106,10 @@ jobs:
           assert "USpringArmComponent" in character and "CameraBoom->bUsePawnControlRotation = true" in character
           assert "FirstPersonCamera->bUsePawnControlRotation = false" in character
           assert "FirstPersonCamera->SetRelativeRotation(WindSwayRotation)" in character
+          assert "bTickEvenWhenPaused = true" in character and "TogglePause" in character
+          assert "UpdatePauseCamera" in character and "PauseBinding.bExecuteWhenPaused = true" in character
+          input_config = Path("Config/DefaultInput.ini").read_text()
+          assert 'ActionName="Pause",Key=Escape' in input_config
           assert "RInterpTo" in character and "VInterpTo" in character
           assert "UpdateBreath(DeltaSeconds)" in character
           assert "RebuildBreathMesh" in character and "CreateMeshSection_LinearColor" in character
