@@ -56,7 +56,7 @@ Do not persist every snow particle. Persist meaningful world changes such as foo
 A live cabin scene: warm window light, chimney smoke, a gently rocking chair, wind moving trees, and snowfall. Three primary actions only: Explore, Settings, Credits.
 
 ### Pause
-Escape opens a pause state. The camera eases upward and backward to an aerial view while simulation is paused; the camera and UI transition remain active. Continue reverses the camera path before gameplay resumes. Actions: Continue, Settings, Out.
+Escape toggles a native pause state. The camera boom eases backward while the simulation is paused; the character actor ticks during pause so the camera transition can finish. Escape reverses the camera path and resumes play. The native pause camera transition is implemented; the designed Continue / Settings / Out overlay and confirmation UI still require authored UMG widgets.
 
 ### Settings
 Controls, graphics, audio, gameplay/accessibility, system information, and a GitHub-backed Check for Updates entry. Options must reflect actual platform capabilities.
