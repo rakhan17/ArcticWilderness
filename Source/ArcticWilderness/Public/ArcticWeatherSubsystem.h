@@ -3,6 +3,8 @@
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
 
+#include "ArcticWeatherSubsystem.generated.h"
+
 class AArcticWeatherZone;
 
 struct FArcticWeatherSample
@@ -15,7 +17,6 @@ struct FArcticWeatherSample
     float Visibility = 0.82f;
     float ZoneInfluence = 0.0f;
 };
-#include "ArcticWeatherSubsystem.generated.h"
 
 UENUM(BlueprintType)
 enum class EArcticWeatherPreset : uint8
