@@ -2,12 +2,13 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
-
-class AArcticAudioEnvironment;
 #include "ArcticPlayerCharacter.generated.h"
 
+class AArcticAudioEnvironment;
+
 class UCameraComponent;
-class UArcticPauseWidget;\nclass UArcticMainMenuWidget;
+class UArcticPauseWidget;
+class UArcticMainMenuWidget;
 class USpringArmComponent;
 class UInputComponent;
 class UProceduralMeshComponent;
@@ -34,7 +35,8 @@ public:
     AArcticPlayerCharacter();
 
     UCameraComponent* GetFirstPersonCamera() const { return FirstPersonCamera; }
-    void ResumeFromPause();\n    void StartExploration();
+    void ResumeFromPause();
+    void StartExploration();
     float GetMouseSensitivity() const { return MouseSensitivity; }
     float GetCameraFieldOfView() const { return CameraFieldOfView; }
     void SetMouseSensitivity(float Value);
@@ -59,7 +61,10 @@ protected:
     TObjectPtr<UCameraComponent> FirstPersonCamera;
 
     UPROPERTY(Transient)
-    TObjectPtr<UArcticPauseWidget> PauseWidget;\n\n    UPROPERTY(Transient)\n    TObjectPtr<UArcticMainMenuWidget> MainMenuWidget;
+    TObjectPtr<UArcticPauseWidget> PauseWidget;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UArcticMainMenuWidget> MainMenuWidget;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Arctic|Breath")
     TObjectPtr<UProceduralMeshComponent> BreathMesh;
