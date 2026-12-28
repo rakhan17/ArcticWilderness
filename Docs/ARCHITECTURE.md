@@ -1,0 +1,56 @@
+# Architecture
+
+## Guiding rule
+
+Environmental systems share one authoritative weather state. Wind direction, speed, and gust intensity must be read from the same source so snow, vegetation, camera response, and audio remain coherent.
+
+## Runtime modules
+
+| System | Responsibility | Planned implementation |
+|---|---|---|
+| ArcticWorld | World streaming, biome layout, points of interest | World Partition, PCG |
+| WeatherSystem | Regional weather, storms, transitions | C++ state + data assets |
+| WindField | Direction, speed, gusts, turbulence | Shared subsystem and spatial field |
+| SnowSystem | Falling snow, drift, footprints, accumulation | Niagara GPU particles, materials, render targets, local deformation |
+| IceSystem | Frozen lake surfaces, cracks, thickness cues | Material layers, procedural crack masks, audio events |
+| VegetationSystem | Tree sway and snow shedding | Wind-driven material/animation parameters |
+| AtmosphereSystem | Polar light, fog, aurora, sky | Sky Atmosphere, volumetric fog, Niagara |
+| FirstPersonSystem | Movement, camera, goggles, breath | Character + camera components |
+| AudioEnvironment | Wind, snow, ice, wildlife ambience | MetaSounds and attenuation |
+| UI | Main menu, settings, pause, credits | UMG / Common UI |
+
+## Simulation tiers
+
+- **Near:** collision, footprints, local snow displacement, object interaction.
+- **Mid:** accumulation, vegetation response, drifting snow, local events.
+- **Far:** GPU particles, material effects, terrain silhouettes, low-frequency updates.
+
+Do not persist every snow particle. Persist meaningful world changes such as footprint regions, snow deposits, avalanches, fallen trees, and world-time/weather state.
+
+## First playable milestone: Arctic Test Valley
+
+Build a contained test map before expanding the seamless world:
+
+- One frozen lake and shoreline.
+- One mountain slope and sheltered lowland.
+- A small conifer forest.
+- One active blizzard region and one calmer pocket.
+- First-person movement, wind, snow particles, footprints, tree response, and basic goggles effects.
+
+## Experience flow
+
+### Main menu
+A live cabin scene: warm window light, chimney smoke, a gently rocking chair, wind moving trees, and snowfall. Three primary actions only: Explore, Settings, Credits.
+
+### Pause
+Escape opens a pause state. The camera eases upward and backward to an aerial view while simulation is paused; the camera and UI transition remain active. Continue reverses the camera path before gameplay resumes. Actions: Continue, Settings, Out.
+
+### Settings
+Controls, graphics, audio, gameplay/accessibility, system information, and a GitHub-backed Check for Updates entry. Options must reflect actual platform capabilities.
+
+### Credits
+A sequence of changing cinematic landscape shots with timed text fades, ending beneath an aurora.
+
+## Performance
+
+Use scalable effects and distance tiers. The first optimisation target is stable frame pacing on supported Apple Silicon Macs, not a promise that every high-end effect runs on every Mac. The M1 8 GB class is a constrained low-settings test target.
