@@ -112,6 +112,11 @@ AArcticTestValley::AArcticTestValley()
     SnowDriftMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     SnowDriftMesh->SetCastShadow(false);
 
+    FallingTreeSnowMesh = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("FallingTreeSnow"));
+    FallingTreeSnowMesh->SetupAttachment(TerrainMesh);
+    FallingTreeSnowMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    FallingTreeSnowMesh->SetCastShadow(false);
+
     SunLight = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("PolarSun"));
     SunLight->SetupAttachment(TerrainMesh);
     SunLight->SetMobility(EComponentMobility::Movable);
@@ -262,6 +267,7 @@ void AArcticTestValley::BuildPineForest()
     WindTrees.Reset();
     TreeSwayPhases.Reset();
     TreeSwayResponses.Reset();
+    TreeHeights.Reset();
 
     for (int32 Index = 0; Index < TreeCount; ++Index)
     {
@@ -292,6 +298,12 @@ void AArcticTestValley::BuildPineForest()
         AddCone(FVector(0.0f, 0.0f, TreeHeight * 0.42f), TreeRadius * 0.78f, TreeHeight * 0.48f, Sides,
             FLinearColor(0.22f, 0.32f, 0.29f, 1.0f), Vertices, Triangles, Normals, UVs, Colors);
 
+        // Thin pale caps suggest settled snow on the upper surfaces of the boughs.
+        AddCone(FVector(0.0f, 0.0f, TreeHeight * 0.25f), TreeRadius * 0.48f, TreeHeight * 0.13f, Sides,
+            FLinearColor(0.78f, 0.86f, 0.90f, 1.0f), Vertices, Triangles, Normals, UVs, Colors);
+        AddCone(FVector(0.0f, 0.0f, TreeHeight * 0.53f), TreeRadius * 0.34f, TreeHeight * 0.12f, Sides,
+            FLinearColor(0.88f, 0.93f, 0.96f, 1.0f), Vertices, Triangles, Normals, UVs, Colors);
+
         UProceduralMeshComponent* TreeMesh = NewObject<UProceduralMeshComponent>(this);
         if (!TreeMesh)
         {
@@ -311,6 +323,7 @@ void AArcticTestValley::BuildPineForest()
         TreeSwayPhases.Add(FMath::FRandRange(0.0f, 2.0f * PI));
         // Taller trees have a slower, more restrained response to gusts.
         TreeSwayResponses.Add(FMath::Sqrt(620.0f / TreeHeight));
+        TreeHeights.Add(TreeHeight);
     }
 }
 
@@ -343,6 +356,7 @@ void AArcticTestValley::Tick(const float DeltaSeconds)
     const float Time = World->GetTimeSeconds();
     const float WindStrength = FMath::Clamp(WindSpeed / 900.0f, 0.0f, 1.6f);
     const float Gust = FMath::Clamp(GustIntensity, 0.0f, 1.0f);
+    UpdateFallingTreeSnow(DeltaSeconds, WindDirection, WindSpeed, Gust);
 
     for (int32 Index = 0; Index < WindTrees.Num(); ++Index)
     {
@@ -365,6 +379,100 @@ void AArcticTestValley::Tick(const float DeltaSeconds)
         const float Pitch = WindDirection.X * Angle;
         const float Roll = -WindDirection.Y * Angle;
         Tree->SetRelativeRotation(FRotator(Pitch, 0.0f, Roll));
+    }
+}
+
+void AArcticTestValley::UpdateFallingTreeSnow(
+    const float DeltaSeconds,
+    const FVector& WindDirection,
+    const float WindSpeed,
+    const float GustIntensity)
+{
+    SnowSheddingCooldown = FMath::Max(0.0f, SnowSheddingCooldown - DeltaSeconds);
+
+    // Only shed snow during sustained wind and meaningful gusts; emission is deliberately sparse.
+    if (SnowSheddingCooldown <= 0.0f && WindSpeed > 380.0f && GustIntensity > 0.24f && !WindTrees.IsEmpty())
+    {
+        const float GustPulse = FMath::Abs(FMath::Sin(GetWorld()->GetTimeSeconds() * 1.7f));
+        if (GustPulse > 0.62f)
+        {
+            const int32 EmitCount = FMath::Clamp(FMath::RoundToInt(1.0f + GustIntensity * 3.0f), 1, 4);
+            for (int32 EmitIndex = 0; EmitIndex < EmitCount; ++EmitIndex)
+            {
+                const int32 TreeIndex = FMath::RandRange(0, WindTrees.Num() - 1);
+                UProceduralMeshComponent* Tree = WindTrees[TreeIndex];
+                if (!IsValid(Tree) || !TreeHeights.IsValidIndex(TreeIndex))
+                {
+                    continue;
+                }
+
+                const float Height = TreeHeights[TreeIndex];
+                const FVector TreeLocation = Tree->GetRelativeLocation();
+                const float BranchHeight = Height * FMath::FRandRange(0.30f, 0.82f);
+                const float Spread = Height * 0.12f;
+                const FVector LocalOffset(FMath::FRandRange(-Spread, Spread),
+                    FMath::FRandRange(-Spread, Spread), BranchHeight);
+
+                FallingSnowPositions.Add(TreeLocation + LocalOffset);
+                FallingSnowVelocities.Add(WindDirection * (WindSpeed * 0.10f)
+                    + FVector(FMath::FRandRange(-35.0f, 35.0f),
+                        FMath::FRandRange(-35.0f, 35.0f),
+                        FMath::FRandRange(35.0f, 95.0f)));
+                FallingSnowLifetimes.Add(FMath::FRandRange(1.1f, 2.2f));
+            }
+            SnowSheddingCooldown = FMath::Lerp(1.35f, 0.55f, GustIntensity);
+        }
+    }
+
+    for (int32 Index = FallingSnowPositions.Num() - 1; Index >= 0; --Index)
+    {
+        FallingSnowLifetimes[Index] -= DeltaSeconds;
+        if (FallingSnowLifetimes[Index] <= 0.0f)
+        {
+            FallingSnowPositions.RemoveAtSwap(Index, 1, EAllowShrinking::No);
+            FallingSnowVelocities.RemoveAtSwap(Index, 1, EAllowShrinking::No);
+            FallingSnowLifetimes.RemoveAtSwap(Index, 1, EAllowShrinking::No);
+            continue;
+        }
+
+        FallingSnowVelocities[Index].Z -= 185.0f * DeltaSeconds;
+        FallingSnowPositions[Index] += FallingSnowVelocities[Index] * DeltaSeconds;
+        FallingSnowVelocities[Index] *= FMath::Max(0.0f, 1.0f - DeltaSeconds * 0.22f);
+    }
+
+    TArray<FVector> Vertices;
+    TArray<int32> Triangles;
+    TArray<FVector> Normals;
+    TArray<FVector2D> UVs;
+    TArray<FLinearColor> Colors;
+    constexpr float HalfSize = 9.0f;
+    Vertices.Reserve(FallingSnowPositions.Num() * 4);
+    Triangles.Reserve(FallingSnowPositions.Num() * 6);
+
+    for (int32 Index = 0; Index < FallingSnowPositions.Num(); ++Index)
+    {
+        const FVector P = FallingSnowPositions[Index];
+        const int32 Base = Vertices.Num();
+        Vertices.Add(P + FVector(-HalfSize, -HalfSize, 0.0f));
+        Vertices.Add(P + FVector(HalfSize, -HalfSize, 0.0f));
+        Vertices.Add(P + FVector(-HalfSize, HalfSize, 0.0f));
+        Vertices.Add(P + FVector(HalfSize, HalfSize, 0.0f));
+        Triangles.Append({Base, Base + 1, Base + 2, Base + 1, Base + 3, Base + 2});
+        Normals.Append({FVector::UpVector, FVector::UpVector, FVector::UpVector, FVector::UpVector});
+        UVs.Append({FVector2D(0.0f, 0.0f), FVector2D(1.0f, 0.0f),
+            FVector2D(0.0f, 1.0f), FVector2D(1.0f, 1.0f)});
+        const float Alpha = FMath::Clamp(FallingSnowLifetimes[Index] / 2.2f, 0.15f, 1.0f);
+        Colors.Append({FLinearColor(0.92f, 0.97f, 1.0f, Alpha),
+            FLinearColor(0.92f, 0.97f, 1.0f, Alpha),
+            FLinearColor(0.92f, 0.97f, 1.0f, Alpha),
+            FLinearColor(0.92f, 0.97f, 1.0f, Alpha)});
+    }
+
+    FallingTreeSnowMesh->ClearMeshSection(0);
+    if (!Vertices.IsEmpty())
+    {
+        FallingTreeSnowMesh->CreateMeshSection_LinearColor(
+            0, Vertices, Triangles, Normals, UVs, Colors, {}, false);
     }
 }
 
