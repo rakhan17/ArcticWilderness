@@ -13,6 +13,12 @@ The experience is about atmosphere, scale, weather, terrain, and physical intera
   <a href="https://github.com/rakhan17/ArcticWilderness/archive/refs/heads/main.zip"><img src="https://img.shields.io/badge/Download-Source%20Code-555555?style=for-the-badge&logo=github&logoColor=white" alt="Download source code ZIP"></a>
 </p>
 
+## Browser preview
+
+<https://arcticwilderness.vercel.app>
+
+The browser preview is an experimental, lightweight way to try the early Arctic atmosphere and first-person controls without installing Unreal Engine. It is separate from the native Unreal Engine project and does **not** represent the final graphics, performance, or feature set planned for the macOS game. It requires an internet connection to load Three.js from its CDN.
+
 **Important:** No playable macOS build has been published yet. The macOS Releases link is the official destination for the first test build; it will show an empty release page until a package has been compiled and uploaded. The source ZIP contains project code, not a ready-to-run game, and requires Unreal Engine 5.6 plus Xcode. We will not label source code as a playable download.
 
 
