@@ -2,6 +2,8 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+
+class AArcticAudioEnvironment;
 #include "ArcticPlayerCharacter.generated.h"
 
 class UCameraComponent;
@@ -32,6 +34,7 @@ public:
     UCameraComponent* GetFirstPersonCamera() const { return FirstPersonCamera; }
 
 protected:
+    virtual void BeginPlay() override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
     virtual void Tick(float DeltaSeconds) override;
 
@@ -77,4 +80,5 @@ private:
     float FootstepAccumulator = 0.0f;
     float SnowTrailAccumulator = 0.0f;
     bool bNextFootLeft = true;
+    TWeakObjectPtr<AArcticAudioEnvironment> AudioEnvironment;
 };
