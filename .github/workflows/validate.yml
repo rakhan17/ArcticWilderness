@@ -47,6 +47,8 @@ jobs:
               "Source/ArcticWilderness/Public/ArcticPauseWidget.h",
               "Source/ArcticWilderness/Public/ArcticMainMenuWidget.h",
               "Source/ArcticWilderness/Private/ArcticMainMenuWidget.cpp",
+              "Source/ArcticWilderness/Public/ArcticMenuCabin.h",
+              "Source/ArcticWilderness/Private/ArcticMenuCabin.cpp",
               "Source/ArcticWilderness/Private/ArcticPauseWidget.cpp",
               "Source/ArcticWilderness/Public/ArcticGameMode.h",
               "Source/ArcticWilderness/Private/ArcticGameMode.cpp",
@@ -184,6 +186,13 @@ jobs:
           assert "PlaySnowFootstep" in character and "PlaySnowTrail" in character
           assert "PlayIceCrack" in valley and "PlayTreeSnowShedding" in valley
           assert "SpawnActor<AArcticAudioEnvironment>" in game_mode
+          menu_cabin = Path("Source/ArcticWilderness/Private/ArcticMenuCabin.cpp").read_text()
+          assert "AArcticMenuCabin::Tick" in menu_cabin
+          assert "RockingChairPivot" in menu_cabin and "SetRelativeRotation" in menu_cabin
+          assert "AnimatedTrees" in menu_cabin and "SmokePuffs" in menu_cabin
+          assert "WarmWindowLightA" in menu_cabin and "WarmWindowLightB" in menu_cabin
+          assert "SpawnActor<AArcticMenuCabin>" in game_mode
+          assert "ArcticMenuCabin.h" in game_mode
           print("Project metadata, spatial weather, local weather sampling, configurable audio Blueprint class, environmental audio mixer, weather-aware ambience, ice/footstep/tree events, vegetation, ice cracks, footprints, and snow trails source checks passed.")
           PY
 
