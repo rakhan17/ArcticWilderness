@@ -2,6 +2,7 @@
 #include "ArcticWeatherSubsystem.h"
 
 #include "ProceduralMeshComponent.h"
+#include "GameFramework/Pawn.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
@@ -106,6 +107,12 @@ AArcticTestValley::AArcticTestValley()
     LakeMesh = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("FrozenLake"));
     LakeMesh->SetupAttachment(TerrainMesh);
     LakeMesh->bUseAsyncCooking = true;
+
+    IceCrackMesh = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("DynamicIceCracks"));
+    IceCrackMesh->SetupAttachment(TerrainMesh);
+    IceCrackMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    IceCrackMesh->SetCastShadow(false);
+    IceCrackMesh->SetReceivesDecals(false);
 
     SnowDriftMesh = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("WindFormedSnowDrifts"));
     SnowDriftMesh->SetupAttachment(TerrainMesh);
@@ -257,6 +264,143 @@ void AArcticTestValley::BuildFrozenLake()
     LakeMesh->CreateMeshSection_LinearColor(0, Vertices, Triangles, Normals, UVs, Colors, {}, true);
 }
 
+
+void AArcticTestValley::UpdateIceCracks(
+    const float DeltaSeconds,
+    const APawn* PlayerPawn,
+    const float AirTemperatureC)
+{
+    // This is an illustrative surface estimate, not a structural ice-safety calculation.
+    EstimatedIceThicknessCm = FMath::Clamp(62.0f - (AirTemperatureC + 18.0f) * 1.45f, 8.0f, 100.0f);
+
+    IceCrackCooldown = FMath::Max(0.0f, IceCrackCooldown - DeltaSeconds);
+    if (!PlayerPawn || !LakeMesh)
+    {
+        return;
+    }
+
+    const FVector LocalPlayer = LakeMesh->GetComponentTransform()
+        .InverseTransformPosition(PlayerPawn->GetActorLocation());
+    constexpr float HalfLake = 11200.0f;
+    const bool bOnLake = FMath::Abs(LocalPlayer.X + 11500.0f) < HalfLake - 350.0f
+        && FMath::Abs(LocalPlayer.Y + 13500.0f) < HalfLake - 350.0f
+        && LocalPlayer.Z > -520.0f && LocalPlayer.Z < 150.0f;
+
+    if (!bOnLake)
+    {
+        IceStressAccumulator = 0.0f;
+        return;
+    }
+
+    const float Speed = PlayerPawn->GetVelocity().Size2D();
+    const float TemperatureStress = FMath::Clamp((AirTemperatureC + 25.0f) / 35.0f, 0.0f, 1.0f);
+    const float ThinIceStress = 1.0f - FMath::Clamp(EstimatedIceThicknessCm / 90.0f, 0.0f, 1.0f);
+    const float MovementStress = FMath::Clamp(Speed / 360.0f, 0.0f, 1.0f);
+    const float Stress = MovementStress * (0.45f + TemperatureStress * 0.30f + ThinIceStress * 0.45f);
+
+    if (Speed > 35.0f)
+    {
+        IceStressAccumulator += DeltaSeconds * (0.22f + Stress * 0.85f);
+    }
+    else
+    {
+        IceStressAccumulator = FMath::Max(0.0f, IceStressAccumulator - DeltaSeconds * 0.16f);
+    }
+
+    const float CrackThreshold = FMath::Lerp(2.8f, 1.15f, FMath::Clamp(Stress, 0.0f, 1.0f));
+    if (IceStressAccumulator >= CrackThreshold && IceCrackCooldown <= 0.0f && IceCracks.Num() < 64)
+    {
+        IceStressAccumulator = 0.0f;
+        IceCrackCooldown = FMath::Lerp(2.2f, 0.85f, Stress);
+        AddIceCrack(LocalPlayer, EstimatedIceThicknessCm);
+        RebuildIceCrackMesh();
+    }
+}
+
+void AArcticTestValley::AddIceCrack(const FVector& LocalStart, const float IceThicknessCm)
+{
+    const float Thinness = 1.0f - FMath::Clamp(IceThicknessCm / 100.0f, 0.0f, 1.0f);
+    const float BaseAngle = FMath::FRandRange(0.0f, 2.0f * PI);
+    const int32 SegmentCount = FMath::RandRange(3, 6);
+
+    auto BuildBranch = [&](const FVector& Start, const float InitialAngle, const int32 Count, const float Scale)
+    {
+        FArcticIceCrack Crack;
+        Crack.Width = FMath::Lerp(2.2f, 7.0f, Thinness) * Scale;
+        FVector Point(Start.X, Start.Y, 2.4f);
+        Crack.Points.Add(Point);
+        float Angle = InitialAngle;
+
+        for (int32 Segment = 0; Segment < Count; ++Segment)
+        {
+            Angle += FMath::FRandRange(-0.48f, 0.48f);
+            const float Length = FMath::FRandRange(95.0f, 245.0f) * (0.72f + Thinness * 0.48f);
+            Point += FVector(FMath::Cos(Angle) * Length, FMath::Sin(Angle) * Length, 0.0f);
+            Point.X = FMath::Clamp(Point.X, -11200.0f, 11200.0f);
+            Point.Y = FMath::Clamp(Point.Y, -11200.0f, 11200.0f);
+            Crack.Points.Add(Point);
+        }
+
+        IceCracks.Add(MoveTemp(Crack));
+    };
+
+    const FVector CrackStart(LocalStart.X + 11500.0f, LocalStart.Y + 13500.0f, 0.0f);
+    BuildBranch(CrackStart, BaseAngle, SegmentCount, 1.0f);
+
+    if (FMath::FRand() < 0.58f && IceCracks.Num() < 64)
+    {
+        const float BranchAngle = BaseAngle + FMath::FRandRange(0.65f, 1.65f);
+        const FVector BranchStart = CrackStart + FVector(
+            FMath::Cos(BaseAngle) * FMath::FRandRange(180.0f, 360.0f),
+            FMath::Sin(BaseAngle) * FMath::FRandRange(180.0f, 360.0f), 0.0f);
+        BuildBranch(BranchStart, BranchAngle, FMath::RandRange(2, 4), 0.62f);
+    }
+}
+
+void AArcticTestValley::RebuildIceCrackMesh()
+{
+    if (!IceCrackMesh)
+    {
+        return;
+    }
+
+    TArray<FVector> Vertices;
+    TArray<int32> Triangles;
+    TArray<FVector> Normals;
+    TArray<FVector2D> UVs;
+    TArray<FLinearColor> Colors;
+
+    for (const FArcticIceCrack& Crack : IceCracks)
+    {
+        for (int32 Index = 0; Index + 1 < Crack.Points.Num(); ++Index)
+        {
+            const FVector A = Crack.Points[Index];
+            const FVector B = Crack.Points[Index + 1];
+            const FVector Direction = (B - A).GetSafeNormal2D();
+            const FVector Side(-Direction.Y, Direction.X, 0.0f);
+            const FVector Offset = Side * Crack.Width;
+            const int32 Base = Vertices.Num();
+
+            Vertices.Append({A - Offset, A + Offset, B + Offset, B - Offset});
+            Triangles.Append({Base, Base + 2, Base + 1, Base, Base + 3, Base + 2});
+            for (int32 VertexIndex = 0; VertexIndex < 4; ++VertexIndex)
+            {
+                Normals.Add(FVector::UpVector);
+                UVs.Add(FVector2D(VertexIndex == 1 || VertexIndex == 2 ? 1.0f : 0.0f,
+                    VertexIndex >= 2 ? 1.0f : 0.0f));
+                Colors.Add(FLinearColor(0.045f, 0.12f, 0.17f, 0.88f));
+            }
+        }
+    }
+
+    IceCrackMesh->ClearAllMeshSections();
+    if (!Vertices.IsEmpty())
+    {
+        IceCrackMesh->CreateMeshSection_LinearColor(
+            0, Vertices, Triangles, Normals, UVs, Colors, {}, false);
+    }
+}
+
 void AArcticTestValley::BuildPineForest()
 {
     using namespace ArcticValley;
@@ -332,7 +476,18 @@ void AArcticTestValley::Tick(const float DeltaSeconds)
     Super::Tick(DeltaSeconds);
 
     UWorld* World = GetWorld();
-    if (!World || WindTrees.IsEmpty())
+    if (!World)
+    {
+        return;
+    }
+
+    const APawn* PlayerPawn = World->GetFirstPlayerController()
+        ? World->GetFirstPlayerController()->GetPawn()
+        : nullptr;
+    const UArcticWeatherSubsystem* IceWeather = World->GetSubsystem<UArcticWeatherSubsystem>();
+    UpdateIceCracks(DeltaSeconds, PlayerPawn, IceWeather ? IceWeather->GetAirTemperatureC() : -18.0f);
+
+    if (WindTrees.IsEmpty())
     {
         return;
     }
@@ -350,9 +505,6 @@ void AArcticTestValley::Tick(const float DeltaSeconds)
 
         // Estimate shelter from nearby trees, favouring trees on the upwind side.
         float ShelterDensity = 0.0f;
-        const APawn* PlayerPawn = World->GetFirstPlayerController()
-            ? World->GetFirstPlayerController()->GetPawn()
-            : nullptr;
         if (PlayerPawn)
         {
             const FVector PlayerLocation = PlayerPawn->GetActorLocation();
