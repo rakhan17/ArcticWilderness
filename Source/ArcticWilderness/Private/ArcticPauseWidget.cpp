@@ -65,7 +65,7 @@ void UArcticPauseWidget::BuildMainMenu()
     }
 
     USizeBox* Width = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
-    Width->SetWidthOverride(390.0f);
+    Width->SetWidthOverride(460.0f);
     Panel->SetContent(Width);
 
     UVerticalBox* Column = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
