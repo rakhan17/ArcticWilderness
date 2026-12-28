@@ -32,6 +32,12 @@ public:
     UFUNCTION(BlueprintPure, Category = "Arctic|Weather")
     float GetForestShelter() const { return ForestShelter; }
 
+    UFUNCTION(BlueprintPure, Category = "Arctic|Weather")
+    float GetAirTemperatureC() const { return AirTemperatureC; }
+
+    UFUNCTION(BlueprintCallable, Category = "Arctic|Weather")
+    void SetAirTemperatureC(float TemperatureC);
+
     UFUNCTION(BlueprintCallable, Category = "Arctic|Weather")
     void SetForestShelter(float TargetShelter, float DeltaSeconds);
 
@@ -50,4 +56,7 @@ protected:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Arctic|Weather", meta = (ClampMin = "0.0", ClampMax = "1.0"))
     float ForestShelter = 0.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Arctic|Weather", meta = (ClampMin = "-80.0", ClampMax = "20.0"))
+    float AirTemperatureC = -18.0f;
 };
