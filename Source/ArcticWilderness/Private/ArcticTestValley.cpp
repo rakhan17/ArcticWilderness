@@ -559,9 +559,7 @@ void AArcticTestValley::Tick(const float DeltaSeconds)
     const float WindStrength = FMath::Clamp(WindSpeed / 900.0f, 0.0f, 1.6f);
     const float Gust = FMath::Clamp(GustIntensity, 0.0f, 1.0f);
     UpdateFallingTreeSnow(DeltaSeconds, WindDirection, WindSpeed, Gust);
-    const float SnowfallIntensity = PlayerWeather.SnowfallIntensity;
-    const float AirTemperatureC = PlayerWeather.AirTemperatureC;
-    UpdateSnowAccumulation(DeltaSeconds, WindDirection, WindSpeed, Gust, SnowfallIntensity, AirTemperatureC);
+    UpdateSnowAccumulation(DeltaSeconds);
 
     for (int32 Index = 0; Index < WindTrees.Num(); ++Index)
     {
@@ -791,13 +789,7 @@ void AArcticTestValley::BuildSnowDrifts()
     RebuildSnowDriftMesh();
 }
 
-void AArcticTestValley::UpdateSnowAccumulation(
-    const float DeltaSeconds,
-    const FVector& WindDirection,
-    const float WindSpeed,
-    const float GustIntensity,
-    const float SnowfallIntensity,
-    const float AirTemperatureC)
+void AArcticTestValley::UpdateSnowAccumulation(const float DeltaSeconds)
 {
     SnowAccumulationTimer += DeltaSeconds;
     if (SnowAccumulationTimer < 1.25f || SnowDeposits.IsEmpty())
@@ -807,20 +799,19 @@ void AArcticTestValley::UpdateSnowAccumulation(
 
     const float StepSeconds = FMath::Min(SnowAccumulationTimer, 3.0f);
     SnowAccumulationTimer = 0.0f;
-    const FVector SafeWind = WindDirection.IsNearlyZero()
-        ? FVector(1.0f, 0.0f, 0.0f)
-        : WindDirection.GetSafeNormal2D();
-    const float ColdFactor = FMath::Clamp((-AirTemperatureC + 1.0f) / 24.0f, 0.0f, 1.0f);
-    const float Snowfall = FMath::Clamp(SnowfallIntensity, 0.0f, 1.0f);
-    const float WindFactor = FMath::Clamp(WindSpeed / 900.0f, 0.0f, 1.5f);
-    const float Gust = FMath::Clamp(GustIntensity, 0.0f, 1.0f);
+    const UArcticWeatherSubsystem* WeatherSubsystem = GetWorld()
+        ? GetWorld()->GetSubsystem<UArcticWeatherSubsystem>()
+        : nullptr;
 
     bool bChanged = false;
     for (FArcticSnowDeposit& Deposit : SnowDeposits)
     {
-        const FArcticWeatherSample LocalWeather = GetWorld() && GetWorld()->GetSubsystem<UArcticWeatherSubsystem>()
-            ? GetWorld()->GetSubsystem<UArcticWeatherSubsystem>()->GetWeatherAtLocation(Deposit.Center)
+        const FArcticWeatherSample LocalWeather = WeatherSubsystem
+            ? WeatherSubsystem->GetWeatherAtLocation(Deposit.Center)
             : FArcticWeatherSample();
+        const FVector LocalWind = LocalWeather.WindDirection.IsNearlyZero()
+            ? FVector(1.0f, 0.0f, 0.0f)
+            : LocalWeather.WindDirection.GetSafeNormal2D();
         const float LocalColdFactor = FMath::Clamp((-LocalWeather.AirTemperatureC + 1.0f) / 24.0f, 0.0f, 1.0f);
         const float LocalWindFactor = FMath::Clamp(LocalWeather.WindSpeed / 900.0f, 0.0f, 1.5f);
         const float LocalGust = FMath::Clamp(LocalWeather.GustIntensity, 0.0f, 1.0f);
@@ -834,8 +825,8 @@ void AArcticTestValley::UpdateSnowAccumulation(
         if (!FMath::IsNearlyEqual(NewDepth, Deposit.DepthCm, 0.002f))
         {
             Deposit.DepthCm = NewDepth;
-            Deposit.WindDirection = SafeWind;
-            Deposit.CrossWind = FVector(-SafeWind.Y, SafeWind.X, 0.0f);
+            Deposit.WindDirection = LocalWind;
+            Deposit.CrossWind = FVector(-LocalWind.Y, LocalWind.X, 0.0f);
             bChanged = true;
         }
     }
