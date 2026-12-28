@@ -85,22 +85,6 @@ void AArcticPlayerCharacter::BeginPlay()
             UGameplayStatics::GetActorOfClass(GetWorld(), AArcticAudioEnvironment::StaticClass()));
     }
 
-    if (APlayerController* Controller = Cast<APlayerController>(GetController()))
-    {
-        MainMenuWidget = CreateWidget<UArcticMainMenuWidget>(Controller, UArcticMainMenuWidget::StaticClass());
-        if (MainMenuWidget)
-        {
-            MainMenuWidget->AddToViewport(100);
-            Controller->bShowMouseCursor = true;
-            FInputModeUIOnly InputMode;
-            InputMode.SetWidgetToFocus(MainMenuWidget->TakeWidget());
-            InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
-            Controller->SetInputMode(InputMode);
-            GetCharacterMovement()->DisableMovement();
-            Controller->SetIgnoreLookInput(true);
-            Controller->SetIgnoreMoveInput(true);
-        }
-    }
 }
 
 void AArcticPlayerCharacter::Tick(const float DeltaSeconds)
@@ -532,6 +516,24 @@ void AArcticPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerIn
     FInputActionBinding& PauseBinding = PlayerInputComponent->BindAction(
         TEXT("Pause"), IE_Pressed, this, &AArcticPlayerCharacter::TogglePause);
     PauseBinding.bExecuteWhenPaused = true;
+
+    // SetupPlayerInputComponent runs after possession, so the local controller is ready.
+    if (APlayerController* Controller = Cast<APlayerController>(GetController()))
+    {
+        MainMenuWidget = CreateWidget<UArcticMainMenuWidget>(Controller, UArcticMainMenuWidget::StaticClass());
+        if (MainMenuWidget)
+        {
+            MainMenuWidget->AddToViewport(100);
+            Controller->bShowMouseCursor = true;
+            FInputModeUIOnly InputMode;
+            InputMode.SetWidgetToFocus(MainMenuWidget->TakeWidget());
+            InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+            Controller->SetInputMode(InputMode);
+            GetCharacterMovement()->DisableMovement();
+            Controller->SetIgnoreLookInput(true);
+            Controller->SetIgnoreMoveInput(true);
+        }
+    }
 }
 
 void AArcticPlayerCharacter::TogglePause()
