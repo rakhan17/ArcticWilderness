@@ -1,0 +1,57 @@
+name: Validate project scaffold
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Unreal project metadata
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate project JSON and required source files
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          project = json.loads(Path("ArcticWilderness.uproject").read_text())
+          assert project["FileVersion"] == 3
+          assert any(module["Name"] == "ArcticWilderness" for module in project["Modules"])
+
+          required = [
+              "README.md",
+              "Docs/ARCHITECTURE.md",
+              "Docs/BUILDING.md",
+              "Source/ArcticWilderness/ArcticWilderness.Build.cs",
+              "Source/ArcticWilderness/ArcticWilderness.cpp",
+              "Source/ArcticWilderness/Public/ArcticPlayerCharacter.h",
+              "Source/ArcticWilderness/Private/ArcticPlayerCharacter.cpp",
+              "Source/ArcticWilderness/Public/ArcticWeatherSubsystem.h",
+              "Source/ArcticWilderness/Private/ArcticWeatherSubsystem.cpp",
+          ]
+          missing = [path for path in required if not Path(path).is_file()]
+          if missing:
+              raise SystemExit("Missing required project files: " + ", ".join(missing))
+
+          print("Project metadata and scaffold checks passed.")
+          PY
+
+      - name: Check for accidental secrets
+        shell: bash
+        run: |
+          if git grep -nE '(BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{20,})' -- ':!*.md'; then
+            echo "Potential secret detected in tracked source."
+            exit 1
+          fi
