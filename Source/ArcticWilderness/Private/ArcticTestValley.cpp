@@ -1,6 +1,10 @@
 #include "ArcticTestValley.h"
 
 #include "ProceduralMeshComponent.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/SkyLightComponent.h"
+#include "Components/SkyAtmosphereComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
 
 namespace ArcticValley
 {
@@ -104,6 +108,28 @@ AArcticTestValley::AArcticTestValley()
 
     ForestMesh = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("PineForest"));
     ForestMesh->SetupAttachment(TerrainMesh);
+
+    SunLight = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("PolarSun"));
+    SunLight->SetupAttachment(TerrainMesh);
+    SunLight->SetMobility(EComponentMobility::Movable);
+    SunLight->SetIntensity(32000.0f);
+    SunLight->SetLightColor(FLinearColor(0.82f, 0.88f, 1.0f));
+    SunLight->SetRelativeRotation(FRotator(-24.0f, -38.0f, 0.0f));
+
+    SkyLight = CreateDefaultSubobject<USkyLightComponent>(TEXT("ArcticSkyLight"));
+    SkyLight->SetupAttachment(TerrainMesh);
+    SkyLight->SetMobility(EComponentMobility::Movable);
+    SkyLight->SetIntensity(0.75f);
+    SkyLight->bRealTimeCapture = false;
+
+    SkyAtmosphere = CreateDefaultSubobject<USkyAtmosphereComponent>(TEXT("SkyAtmosphere"));
+    SkyAtmosphere->SetupAttachment(TerrainMesh);
+
+    HeightFog = CreateDefaultSubobject<UExponentialHeightFogComponent>(TEXT("PolarHaze"));
+    HeightFog->SetupAttachment(TerrainMesh);
+    HeightFog->FogDensity = 0.0035f;
+    HeightFog->FogHeightFalloff = 0.18f;
+    HeightFog->FogInscatteringColor = FLinearColor(0.62f, 0.73f, 0.82f);
 }
 
 void AArcticTestValley::BeginPlay()
@@ -112,6 +138,7 @@ void AArcticTestValley::BeginPlay()
     BuildTerrain();
     BuildFrozenLake();
     BuildPineForest();
+    SkyLight->RecaptureSky();
 }
 
 float AArcticTestValley::SampleHeight(const float X, const float Y) const
