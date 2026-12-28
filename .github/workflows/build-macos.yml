@@ -1,0 +1,57 @@
+name: macOS build preflight
+
+on:
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: Unreal build configuration
+        required: true
+        type: choice
+        options:
+          - Development
+          - Shipping
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build macOS package
+    runs-on: macos-15
+    env:
+      UE_ROOT: ${{ vars.UNREAL_ENGINE_ROOT }}
+      BUILD_CONFIGURATION: ${{ inputs.configuration }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Verify Unreal Engine installation
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${UE_ROOT}" || ! -x "${UE_ROOT}/Engine/Build/BatchFiles/RunUAT.sh" ]]; then
+            echo "::error::Unreal Engine is not installed on this GitHub-hosted runner."
+            echo "Set the UNREAL_ENGINE_ROOT repository variable only if the selected runner actually has a compatible engine installation."
+            echo "The standard GitHub macOS runner does not include Unreal Engine; this workflow will not attempt an impractical full engine build."
+            exit 1
+          fi
+
+      - name: Build and package
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${UE_ROOT}/Engine/Build/BatchFiles/RunUAT.sh" BuildCookRun \
+            -project="${GITHUB_WORKSPACE}/ArcticWilderness.uproject" \
+            -noP4 -platform=Mac -clientconfig="${BUILD_CONFIGURATION}" \
+            -build -cook -stage -pak -archive \
+            -archivedirectory="${GITHUB_WORKSPACE}/Build/macOS"
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ArcticWilderness-macOS-${{ inputs.configuration }}
+          path: Build/macOS/
+          if-no-files-found: error
+          retention-days: 14
