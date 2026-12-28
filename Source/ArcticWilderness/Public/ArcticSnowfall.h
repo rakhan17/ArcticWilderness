@@ -31,7 +31,7 @@ private:
     };
 
     void ResetParticle(FSnowParticle& Particle, bool bRandomHeight);
-    void RebuildSnowMesh(const FVector& CameraRight, const FVector& CameraForward, float ShelterFactor);
+    void RebuildSnowMesh(const FVector& CameraRight, const FVector& CameraForward, float ShelterFactor, float SnowfallIntensity);
 
     UPROPERTY(VisibleAnywhere, Category = "Arctic|Weather")
     TObjectPtr<UProceduralMeshComponent> SnowMesh;
