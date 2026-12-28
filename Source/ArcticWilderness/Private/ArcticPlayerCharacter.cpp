@@ -1,5 +1,6 @@
 #include "ArcticPlayerCharacter.h"
 #include "ArcticFootprint.h"
+#include "ArcticSnowTrail.h"
 #include "ArcticWeatherSubsystem.h"
 
 #include "Camera/CameraComponent.h"
@@ -62,33 +63,66 @@ void AArcticPlayerCharacter::Tick(const float DeltaSeconds)
 
     const FVector Velocity = GetVelocity();
     const FVector HorizontalVelocity(Velocity.X, Velocity.Y, 0.0f);
-    if (GetCharacterMovement()->IsMovingOnGround() && HorizontalVelocity.Size() > 85.0f)
+    const float HorizontalSpeed = HorizontalVelocity.Size();
+    const bool bGrounded = GetCharacterMovement()->IsMovingOnGround();
+
+    if (bGrounded && HorizontalSpeed > 85.0f)
     {
-        FootstepAccumulator += DeltaSeconds;
-        if (FootstepAccumulator >= 0.38f)
+        if (HorizontalSpeed > 260.0f)
         {
+            // Fast movement leaves a broader compressed trough with powder berms.
+            SnowTrailAccumulator += DeltaSeconds;
             FootstepAccumulator = 0.0f;
-            const FVector Side = GetActorRightVector() * (bNextFootLeft ? -11.0f : 11.0f);
-            const FVector TraceStart = GetActorLocation() - FVector(0.0f, 0.0f, 35.0f) + Side;
-            const FVector TraceEnd = TraceStart - FVector(0.0f, 0.0f, 260.0f);
-            FHitResult GroundHit;
-            FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(ArcticFootprintTrace), false, this);
-
-            if (GetWorld()->LineTraceSingleByChannel(
-                GroundHit, TraceStart, TraceEnd, ECC_Visibility, QueryParams))
+            if (SnowTrailAccumulator >= 0.58f)
             {
-                const FRotator FootprintRotation(0.0f, HorizontalVelocity.Rotation().Yaw, 0.0f);
-                const FVector FootprintLocation = GroundHit.ImpactPoint + FVector(0.0f, 0.0f, 1.2f);
-                GetWorld()->SpawnActor<AArcticFootprint>(
-                    AArcticFootprint::StaticClass(), FootprintLocation, FootprintRotation);
-            }
+                SnowTrailAccumulator = 0.0f;
+                const FVector TraceStart = GetActorLocation() - FVector(0.0f, 0.0f, 35.0f);
+                const FVector TraceEnd = TraceStart - FVector(0.0f, 0.0f, 260.0f);
+                FHitResult GroundHit;
+                FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(ArcticSnowTrailTrace), false, this);
 
-            bNextFootLeft = !bNextFootLeft;
+                if (GetWorld()->LineTraceSingleByChannel(
+                    GroundHit, TraceStart, TraceEnd, ECC_Visibility, QueryParams))
+                {
+                    const FRotator TrailRotation(0.0f, HorizontalVelocity.Rotation().Yaw, 0.0f);
+                    const FVector TrailLocation = GroundHit.ImpactPoint
+                        - HorizontalVelocity.GetSafeNormal2D() * 72.0f
+                        + FVector(0.0f, 0.0f, 1.0f);
+                    GetWorld()->SpawnActor<AArcticSnowTrail>(
+                        AArcticSnowTrail::StaticClass(), TrailLocation, TrailRotation);
+                }
+            }
+        }
+        else
+        {
+            SnowTrailAccumulator = 0.0f;
+            FootstepAccumulator += DeltaSeconds;
+            if (FootstepAccumulator >= 0.38f)
+            {
+                FootstepAccumulator = 0.0f;
+                const FVector Side = GetActorRightVector() * (bNextFootLeft ? -11.0f : 11.0f);
+                const FVector TraceStart = GetActorLocation() - FVector(0.0f, 0.0f, 35.0f) + Side;
+                const FVector TraceEnd = TraceStart - FVector(0.0f, 0.0f, 260.0f);
+                FHitResult GroundHit;
+                FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(ArcticFootprintTrace), false, this);
+
+                if (GetWorld()->LineTraceSingleByChannel(
+                    GroundHit, TraceStart, TraceEnd, ECC_Visibility, QueryParams))
+                {
+                    const FRotator FootprintRotation(0.0f, HorizontalVelocity.Rotation().Yaw, 0.0f);
+                    const FVector FootprintLocation = GroundHit.ImpactPoint + FVector(0.0f, 0.0f, 1.2f);
+                    GetWorld()->SpawnActor<AArcticFootprint>(
+                        AArcticFootprint::StaticClass(), FootprintLocation, FootprintRotation);
+                }
+
+                bNextFootLeft = !bNextFootLeft;
+            }
         }
     }
     else
     {
         FootstepAccumulator = 0.0f;
+        SnowTrailAccumulator = 0.0f;
     }
 }
 
