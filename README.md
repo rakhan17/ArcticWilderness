@@ -12,9 +12,11 @@ The experience is about atmosphere, scale, weather, terrain, and physical intera
 - A frozen-lake surface and a simple ring of procedural conifers.
 - Automatic test-world and player-start spawning through the default GameMode.
 - First-person movement foundation and shared wind-state subsystem.\n- 420 camera-facing snow streaks updated as a single procedural mesh and driven by the shared wind/gust state.
+- Wind-oriented snow-drift mounds generated from the shared wind direction and speed.
+- Footprint meshes now have a shallow compressed center and raised snow rim.
 - Unreal Procedural Mesh Component plugin enabled for the generated geometry.
 
-The environment is intentionally a **greybox**. Vertex colours and geometry are structural placeholders; authored snow/ice materials, regional storm transitions, snow accumulation, collision refinement, and environmental audio are future milestones. A basic polar sun, sky-atmosphere, skylight, and height-fog setup is included as a lighting baseline.
+The environment is intentionally a **greybox**. Vertex colours and geometry are structural placeholders; authored snow/ice materials, continuously evolving accumulation, regional storm transitions, collision refinement, and environmental audio are future milestones. The current drift mounds are a static greybox approximation generated at world start; footprints remain session-only visual imprints. A basic polar sun, sky-atmosphere, skylight, and height-fog setup is included as a lighting baseline.
 
 ## Experience pillars
 
