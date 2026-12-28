@@ -24,7 +24,7 @@ Environmental systems share one authoritative weather state. Wind direction, spe
 - `AArcticPlayerCharacter`: first-person camera, basic movement bindings, smoothed wind-driven camera lean/drift, a lightweight breath-puff mesh, and a goggles overlay with frost, rim snow, and condensation driven by ambient temperature, movement, and sheltered wind.
 - `UArcticWeatherSubsystem`: shared wind/shelter state plus ambient air temperature (default -18°C), exposed to Blueprint for regional weather control.
 - `AArcticGameMode`: selects the first-person pawn, creates the initial test environment, and provides a player start when the map has none.
-- `AArcticTestValley`: runtime-generated 1 km² terrain mesh, frozen lake plane, and combined low-poly conifer geometry.
+- `AArcticTestValley`: runtime-generated 1 km² terrain mesh, frozen lake plane, branching movement/stress-driven ice-crack meshes, a temperature-derived illustrative ice-thickness value, and low-poly conifer geometry. `OnIceCrackGenerated` is a Blueprint event hook for future creaking audio and surface feedback.
 - `UArcticWeatherSubsystem`: shared wind direction, speed, and gust state exposed to Blueprint.\n- `AArcticSnowfall`: a 420-particle camera-facing snowfall field. It reads the shared wind/gust state and updates one combined procedural mesh; flakes have no individual physics or collision.
 
 The test valley is a geometry/layout greybox with a baseline polar sun, Sky Atmosphere, skylight capture, and height fog. It does not yet contain production landscape materials, realistic trees, dynamic snow, ice physics, or a finished cinematic lighting pass.
@@ -38,7 +38,7 @@ The current generated layout is the first structural step:
 - A compact procedural conifer grouping.
 - First-person spawn point.
 
-The first wind-driven snowfall pass, forest shelter estimate, subtle first-person camera wind response, cold-air breath prototype, and first-person goggles frost/snow/condensation overlay are now present. Next work should add authored snow/ice materials and accumulation, then regional storm transitions. The calmer pocket and active blizzard need to become distinct regional weather volumes rather than hard-coded visual labels.
+The first wind-driven snowfall pass, forest shelter estimate, subtle first-person camera wind response, cold-air breath prototype, first-person goggles frost/snow/condensation overlay, and stress-driven frozen-lake crack prototype are now present. Next work should add authored snow/ice materials and accumulation, then regional storm transitions. The calmer pocket and active blizzard need to become distinct regional weather volumes rather than hard-coded visual labels.
 
 ## Simulation tiers
 
