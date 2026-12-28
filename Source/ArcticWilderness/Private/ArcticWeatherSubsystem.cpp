@@ -18,3 +18,8 @@ void UArcticWeatherSubsystem::SetAirTemperatureC(const float TemperatureC)
 {
     AirTemperatureC = FMath::Clamp(TemperatureC, -80.0f, 20.0f);
 }
+
+void UArcticWeatherSubsystem::SetSnowfallIntensity(const float Intensity)
+{
+    SnowfallIntensity = FMath::Clamp(Intensity, 0.0f, 1.0f);
+}
