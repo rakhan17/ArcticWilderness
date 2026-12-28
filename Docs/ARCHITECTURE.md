@@ -56,7 +56,7 @@ Do not persist every snow particle. Persist meaningful world changes such as foo
 A live cabin scene: warm window light, chimney smoke, a gently rocking chair, wind moving trees, and snowfall. Three primary actions only: Explore, Settings, Credits.
 
 ### Pause
-Escape toggles a native pause state. The camera boom eases backward while the simulation is paused; the character actor ticks during pause so the camera transition can finish. Escape reverses the camera path and resumes play. The native pause camera transition is implemented; the designed Continue / Settings / Out overlay and confirmation UI still require authored UMG widgets.
+Escape opens a native C++ UMG pause overlay with Continue, Settings, and Out. Continue restores game input and eases the camera boom back to first person. Settings currently displays an honest prototype placeholder rather than exposing non-functional controls. Out opens a separate confirmation view before quitting. The pause widget is constructed in code, so no external Widget Blueprint asset is required.
 
 ### Settings
 Controls, graphics, audio, gameplay/accessibility, system information, and a GitHub-backed Check for Updates entry. Options must reflect actual platform capabilities.
