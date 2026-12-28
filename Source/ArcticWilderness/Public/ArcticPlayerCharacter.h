@@ -75,5 +75,6 @@ private:
     bool bBreathMeshCreated = false;
     TArray<FArcticBreathPuff> BreathPuffs;
     float FootstepAccumulator = 0.0f;
+    float SnowTrailAccumulator = 0.0f;
     bool bNextFootLeft = true;
 };
