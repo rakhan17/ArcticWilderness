@@ -2,6 +2,19 @@
 
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
+
+class AArcticWeatherZone;
+
+struct FArcticWeatherSample
+{
+    FVector WindDirection = FVector(1.0f, 0.22f, 0.0f);
+    float WindSpeed = 320.0f;
+    float GustIntensity = 0.20f;
+    float AirTemperatureC = -18.0f;
+    float SnowfallIntensity = 0.32f;
+    float Visibility = 0.82f;
+    float ZoneInfluence = 0.0f;
+};
 #include "ArcticWeatherSubsystem.generated.h"
 
 UENUM(BlueprintType)
@@ -60,6 +73,10 @@ public:
     /** Called by the world director to advance the shared transition. */
     void AdvanceWeather(float DeltaSeconds);
 
+    void RegisterWeatherZone(AArcticWeatherZone* Zone);
+    void UnregisterWeatherZone(AArcticWeatherZone* Zone);
+    FArcticWeatherSample GetWeatherAtLocation(const FVector& WorldLocation) const;
+
     UFUNCTION(BlueprintCallable, Category = "Arctic|Weather")
     void SetSnowfallIntensity(float Intensity);
 
@@ -105,4 +122,5 @@ private:
     float TargetSnowfallIntensity = 0.32f;
     float TargetWeatherVisibility = 0.82f;
     float WeatherTransitionDuration = 18.0f;
+    TArray<TWeakObjectPtr<AArcticWeatherZone>> WeatherZones;
 };
