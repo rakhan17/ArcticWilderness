@@ -11,6 +11,17 @@ class USkyAtmosphereComponent;
 class UExponentialHeightFogComponent;
 class APawn;
 
+struct FArcticSnowDeposit
+{
+    FVector Center = FVector::ZeroVector;
+    FVector WindDirection = FVector(1.0f, 0.0f, 0.0f);
+    FVector CrossWind = FVector(0.0f, 1.0f, 0.0f);
+    float Length = 420.0f;
+    float Width = 240.0f;
+    float DepthCm = 22.0f;
+    float Shelter = 0.0f;
+};
+
 struct FArcticIceCrack
 {
     TArray<FVector> Points;
@@ -45,6 +56,8 @@ private:
     void OnIceCrackGenerated(float IceThicknessCm, FVector WorldLocation, float Stress);
     void BuildPineForest();
     void BuildSnowDrifts();
+    void UpdateSnowAccumulation(float DeltaSeconds, const FVector& WindDirection, float WindSpeed, float GustIntensity, float SnowfallIntensity, float AirTemperatureC);
+    void RebuildSnowDriftMesh();
     void UpdateFallingTreeSnow(float DeltaSeconds, const FVector& WindDirection, float WindSpeed, float GustIntensity);
     float SampleHeight(float X, float Y) const;
 
@@ -78,6 +91,14 @@ private:
 
     UPROPERTY(VisibleAnywhere, Category = "Arctic|Snow")
     TObjectPtr<UProceduralMeshComponent> FallingTreeSnowMesh;
+
+    TArray<FArcticSnowDeposit> SnowDeposits;
+    TArray<FVector> SnowDriftVertices;
+    TArray<int32> SnowDriftTriangles;
+    TArray<FVector> SnowDriftNormals;
+    TArray<FVector2D> SnowDriftUVs;
+    TArray<FLinearColor> SnowDriftColors;
+    float SnowAccumulationTimer = 0.0f;
 
     UPROPERTY(Transient, Category = "Arctic|Snow")
     TArray<FVector> FallingSnowPositions;
