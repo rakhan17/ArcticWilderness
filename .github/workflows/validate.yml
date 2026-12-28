@@ -160,8 +160,7 @@ jobs:
           assert "ConfigureZone(EArcticWeatherPreset::Blizzard" in game_mode
           assert "ConfigureZone(EArcticWeatherPreset::Clear" in game_mode
           assert "AudioEnvironmentClass" in game_mode_header
-          assert "World->SpawnActor<AArcticAudioEnvironment>(
-            AudioClass" in game_mode
+          assert "World->SpawnActor<AArcticAudioEnvironment>(\n            AudioClass" in game_mode
           assert "GetWeatherAtLocation" in snowfall and "LocalWeather.SnowfallIntensity" in snowfall
           assert "GetWeatherAtLocation" in character and "LocalWeather.AirTemperatureC" in character
           assert "GetWeatherAtLocation(Deposit.Center)" in valley
@@ -193,7 +192,7 @@ jobs:
           assert "WarmWindowLightA" in menu_cabin and "WarmWindowLightB" in menu_cabin
           assert "SpawnActor<AArcticMenuCabin>" in game_mode
           assert "ArcticMenuCabin.h" in game_mode
-          print("Project metadata, spatial weather, local weather sampling, configurable audio Blueprint class, environmental audio mixer, weather-aware ambience, ice/footstep/tree events, vegetation, ice cracks, footprints, and snow trails source checks passed.")
+          print("Project metadata, spatial weather, local weather sampling, configurable audio Blueprint class, environmental audio mixer, weather-aware ambience, ice/footstep/tree events, vegetation, ice cracks, footprints, snow trails, and animated menu cabin source checks passed.")
           PY
 
       - name: Check for accidental secrets
