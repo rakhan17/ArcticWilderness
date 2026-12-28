@@ -46,10 +46,15 @@ protected:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Arctic|Breath")
     TObjectPtr<UProceduralMeshComponent> BreathMesh;
 
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Arctic|Goggles")
+    TObjectPtr<UProceduralMeshComponent> GogglesMesh;
+
 private:
     void UpdateWindResponse(float DeltaSeconds);
     void UpdateBreath(float DeltaSeconds);
     void RebuildBreathMesh(float ColdFactor);
+    void UpdateGoggles(float DeltaSeconds);
+    void RebuildGogglesMesh(float FrostAmount, float SnowAmount, float CondensationAmount);
 
     UPROPERTY(EditDefaultsOnly, Category = "Arctic|Wind", meta = (ClampMin = "0.0", ClampMax = "3.0"))
     float WindCameraSwayDegrees = 1.35f;
@@ -62,6 +67,11 @@ private:
     FVector WindSwayLocation = FVector::ZeroVector;
     float WindGustPhase = 0.0f;
     float BreathAccumulator = 0.0f;
+    float GogglesUpdateAccumulator = 0.0f;
+    float GoggleFrostAmount = 0.0f;
+    float GoggleSnowAmount = 0.0f;
+    float GoggleCondensationAmount = 0.0f;
+    bool bGogglesMeshCreated = false;
     bool bBreathMeshCreated = false;
     TArray<FArcticBreathPuff> BreathPuffs;
     float FootstepAccumulator = 0.0f;
