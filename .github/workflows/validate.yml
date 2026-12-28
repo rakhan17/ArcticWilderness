@@ -92,7 +92,12 @@ jobs:
           assert "GetAirTemperatureC" in character and "GetWindSpeed()" in character
           assert "SetAirTemperatureC" in weather and "AirTemperatureC = -18.0f" in weather_header
           assert "DefaultParticle.DefaultParticle" in character
-          print("Project metadata, weather, snowfall, snow drifts, wind-responsive vegetation, tree snow shedding, forest shelter, first-person wind response, cold breath, and footprint prototype source checks passed.")
+          assert "UpdateGoggles(DeltaSeconds)" in character
+          assert "RebuildGogglesMesh" in character and "CreateMeshSection_LinearColor" in character
+          assert "GoggleFrostAmount" in character and "GoggleSnowAmount" in character
+          assert "GoggleCondensationAmount" in character and "SnowClearRate" in character
+          assert "LensDepth = 36.0f" in character and "HalfWidth = 22.0f" in character
+          print("Project metadata, weather, snowfall, snow drifts, wind-responsive vegetation, tree snow shedding, forest shelter, first-person wind response, cold breath, goggles frost/snow/condensation, and footprint prototype source checks passed.")
           PY
 
       - name: Check for accidental secrets
