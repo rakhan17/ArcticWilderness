@@ -44,6 +44,8 @@ jobs:
               "Source/ArcticWilderness/ArcticWilderness.cpp",
               "Source/ArcticWilderness/Public/ArcticPlayerCharacter.h",
               "Source/ArcticWilderness/Private/ArcticPlayerCharacter.cpp",
+              "Source/ArcticWilderness/Public/ArcticPauseWidget.h",
+              "Source/ArcticWilderness/Private/ArcticPauseWidget.cpp",
               "Source/ArcticWilderness/Public/ArcticGameMode.h",
               "Source/ArcticWilderness/Private/ArcticGameMode.cpp",
               "Source/ArcticWilderness/Public/ArcticTestValley.h",
@@ -108,6 +110,13 @@ jobs:
           assert "FirstPersonCamera->SetRelativeRotation(WindSwayRotation)" in character
           assert "bTickEvenWhenPaused = true" in character and "TogglePause" in character
           assert "UpdatePauseCamera" in character and "PauseBinding.bExecuteWhenPaused = true" in character
+          assert "ResumeFromPause" in character and "UArcticPauseWidget" in character
+          pause_widget = Path("Source/ArcticWilderness/Private/ArcticPauseWidget.cpp").read_text()
+          assert all(label in pause_widget for label in ["CONTINUE", "SETTINGS", "OUT", "CONFIRM OUT", "CANCEL"])
+          assert "OnContinueClicked" in pause_widget and "OnSettingsClicked" in pause_widget
+          assert "OnConfirmExitClicked" in pause_widget and "QuitGame" in pause_widget
+          build_rules = Path("Source/ArcticWilderness/ArcticWilderness.Build.cs").read_text()
+          assert '"UMG"' in build_rules
           input_config = Path("Config/DefaultInput.ini").read_text()
           assert 'ActionName="Pause",Key=Escape' in input_config
           assert "RInterpTo" in character and "VInterpTo" in character
