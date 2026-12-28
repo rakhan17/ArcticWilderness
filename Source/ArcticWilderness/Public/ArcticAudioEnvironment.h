@@ -38,7 +38,7 @@ protected:
 
 private:
     void StartLoop(UAudioComponent* Component, USoundBase* Sound);
-    void UpdateLoop(UAudioComponent* Component, float TargetVolume, float DeltaSeconds);
+    void UpdateLoop(UAudioComponent* Component, float TargetVolume, float DeltaSeconds, float& CurrentVolume);
 
     UPROPERTY(EditDefaultsOnly, Category = "Arctic|Audio|Loops")
     TObjectPtr<USoundBase> OpenWindSound;
@@ -78,4 +78,8 @@ private:
 
     FVector2D FrozenLakeCenter = FVector2D(-11500.0f, -13500.0f);
     float FrozenLakeAudioRadius = 15500.0f;
+    float OpenWindCurrentVolume = 0.0f;
+    float ForestWindCurrentVolume = 0.0f;
+    float SnowfallCurrentVolume = 0.0f;
+    float FrozenLakeCurrentVolume = 0.0f;
 };
