@@ -11,7 +11,8 @@ The experience is about atmosphere, scale, weather, terrain, and physical intera
 - Runtime-generated 1 km² rolling terrain with two mountain forms and a lowland basin.
 - A frozen-lake surface and 145 individually animated procedural conifers.
 - Automatic test-world and player-start spawning through the default GameMode.
-- First-person movement foundation and shared wind-state subsystem.\n- 420 camera-facing snow streaks updated as a single procedural mesh and driven by the shared wind/gust state.
+- First-person movement foundation and shared wind-state subsystem.
+- 420 camera-facing snow streaks updated as a single procedural mesh and driven by the shared wind/gust state.
 - Wind-oriented snow-drift mounds generated from the shared wind direction and speed.
 - Footprint meshes now have a shallow compressed center and raised snow rim.
 - Individual pine trees sway along the shared wind direction, with per-tree phase, height-based response, and gust modulation.
