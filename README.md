@@ -15,9 +15,10 @@ The experience is about atmosphere, scale, weather, terrain, and physical intera
 - Wind-oriented snow-drift mounds generated from the shared wind direction and speed.
 - Footprint meshes now have a shallow compressed center and raised snow rim.
 - Individual pine trees sway along the shared wind direction, with per-tree phase, height-based response, and gust modulation.
+- Pale snow caps sit on upper bough tiers; sparse snow clumps shake loose during stronger gust pulses and drift with wind while falling.
 - Unreal Procedural Mesh Component plugin enabled for the generated geometry.
 
-The environment is intentionally a **greybox**. Vertex colours and geometry are structural placeholders; authored snow/ice materials, continuously evolving accumulation, regional storm transitions, collision refinement, and environmental audio are future milestones. The current drift mounds are a static greybox approximation generated at world start; footprints remain session-only visual imprints. Tree sway is a lightweight rigid-pivot prototype, not branch-level deformation. A basic polar sun, sky-atmosphere, skylight, and height-fog setup is included as a lighting baseline.
+The environment is intentionally a **greybox**. Vertex colours and geometry are structural placeholders; authored snow/ice materials, continuously evolving accumulation, regional storm transitions, collision refinement, and environmental audio are future milestones. The current drift mounds are a static greybox approximation generated at world start; footprints remain session-only visual imprints. Tree sway is a lightweight rigid-pivot prototype, not branch-level deformation. Tree snow shedding is a low-count visual prototype; it does not yet deplete branch snow or use persistent accumulation. A basic polar sun, sky-atmosphere, skylight, and height-fog setup is included as a lighting baseline.
 
 ## Experience pillars
 
