@@ -3,6 +3,7 @@
 #include "ArcticPlayerCharacter.h"
 #include "ArcticTestValley.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/PlayerStart.h"
 
 AArcticGameMode::AArcticGameMode()
@@ -23,7 +24,14 @@ void AArcticGameMode::StartPlay()
             FRotator::ZeroRotator,
             SpawnParams);
 
-        if (!World->GetAuthGameMode()->FindPlayerStart(nullptr))
+        bool bHasPlayerStart = false;
+        for (TActorIterator<APlayerStart> It(World); It; ++It)
+        {
+            bHasPlayerStart = true;
+            break;
+        }
+
+        if (!bHasPlayerStart)
         {
             World->SpawnActor<APlayerStart>(
                 APlayerStart::StaticClass(),
