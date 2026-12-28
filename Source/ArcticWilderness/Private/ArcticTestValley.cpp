@@ -380,9 +380,8 @@ void AArcticTestValley::Tick(const float DeltaSeconds)
         const float TargetShelter = FMath::Clamp(ShelterDensity / 4.5f, 0.0f, 1.0f);
         Weather->SetForestShelter(TargetShelter, DeltaSeconds);
 
-        // Read effective weather only after calculating shelter from the unsheltered base values.
-        WindSpeed = Weather->GetWindSpeed();
-        GustIntensity = Weather->GetGustIntensity();
+        // Keep the forest canopy exposed to ambient weather. Only player-local
+        // effects (snowfall, wind response, and visibility) consume the sheltered values.
         const float Shelter = Weather->GetForestShelter();
         HeightFog->FogDensity = 0.0035f * (1.0f - Shelter * 0.28f);
     }
