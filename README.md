@@ -105,3 +105,6 @@ The project now includes a native C++ startup overlay with **EXPLORE**, **SETTIN
 ### Cabin menu backdrop
 
 A lightweight runtime cabin set is now spawned near the initial camera view. It includes primitive cabin/roof/window geometry, warm window lights, a rocking-chair animation, simple chimney smoke volumes, and gently swaying tree silhouettes. This is still a greybox backdrop; final art, translucent particle smoke, authored materials, and a cinematic camera sequence are not included yet.
+
+
+The startup camera now eases out to a wider cabin framing while the menu is open and eases back to first-person when Explore is selected. This uses the player's spring arm; it is not yet a separate Sequencer cinematic.
