@@ -372,9 +372,10 @@ void AArcticPlayerCharacter::RebuildGogglesMesh(
     for (int32 Segment = 0; Segment < 14; ++Segment)
     {
         const float Y = -HalfWidth + 2.0f + Segment * 3.05f;
-        const float Width = FMath::FRandRange(0.65f, 1.55f);
-        const float Height = FMath::FRandRange(0.45f, 1.35f) * FrostAmount;
-        const float Z = HalfHeight - Frame - FMath::FRandRange(0.1f, 0.55f);
+        const float Seed = static_cast<float>(Segment);
+        const float Width = 0.65f + (0.5f + 0.5f * FMath::Sin(Seed * 4.17f)) * 0.9f;
+        const float Height = (0.45f + (0.5f + 0.5f * FMath::Sin(Seed * 2.31f)) * 0.9f) * FrostAmount;
+        const float Z = HalfHeight - Frame - (0.1f + (0.5f + 0.5f * FMath::Sin(Seed * 3.73f)) * 0.45f);
         AddQuad(FVector(LensDepth - 0.15f, Y, Z - Height),
                 FVector(LensDepth - 0.15f, Y + Width, Z - Height * 0.55f),
                 FVector(LensDepth - 0.15f, Y + Width * 0.72f, Z + Height),
