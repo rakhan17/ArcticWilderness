@@ -108,3 +108,6 @@ A lightweight runtime cabin set is now spawned near the initial camera view. It 
 
 
 The startup camera now eases out to a wider cabin framing while the menu is open and eases back to first-person when Explore is selected. This uses the player's spring arm; it is not yet a separate Sequencer cinematic.
+
+
+The startup cabin backdrop has additional porch framing, window crossbars, roof trim, chimney detailing, snow-bank silhouettes, subtle warm-window light flicker, and wind-drifted placeholder smoke. Explore now keeps player movement and look disabled until the camera finishes returning to first person. These remain source-level greybox features pending Unreal compilation and visual testing.
