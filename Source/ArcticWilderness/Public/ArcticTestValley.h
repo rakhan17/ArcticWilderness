@@ -56,7 +56,7 @@ private:
     void OnIceCrackGenerated(float IceThicknessCm, FVector WorldLocation, float Stress);
     void BuildPineForest();
     void BuildSnowDrifts();
-    void UpdateSnowAccumulation(float DeltaSeconds, const FVector& WindDirection, float WindSpeed, float GustIntensity, float SnowfallIntensity, float AirTemperatureC);
+    void UpdateSnowAccumulation(float DeltaSeconds);
     void RebuildSnowDriftMesh();
     void UpdateFallingTreeSnow(float DeltaSeconds, const FVector& WindDirection, float WindSpeed, float GustIntensity);
     float SampleHeight(float X, float Y) const;
