@@ -35,6 +35,7 @@ jobs:
 
           required = [
               "README.md",
+              "Content/Audio/README.md",
               "Docs/ARCHITECTURE.md",
               "Docs/BUILDING.md",
               "Config/DefaultEngine.ini",
@@ -117,12 +118,15 @@ jobs:
           assert "SnowfallIntensity = 0.32f" in weather_header
           weather_zone_header = Path("Source/ArcticWilderness/Public/ArcticWeatherZone.h").read_text()
           weather_zone = Path("Source/ArcticWilderness/Private/ArcticWeatherZone.cpp").read_text()
+          game_mode_header = Path("Source/ArcticWilderness/Public/ArcticGameMode.h").read_text()
           game_mode = Path("Source/ArcticWilderness/Private/ArcticGameMode.cpp").read_text()
           assert "GetWeatherAtLocation" in weather_header and "RegisterWeatherZone" in weather_header
           assert "GetInfluenceAtLocation" in weather_zone and "BlendDistance" in weather_zone_header
           assert "GetWeatherAtLocation" in weather and "BestPriority" in weather
           assert "ConfigureZone(EArcticWeatherPreset::Blizzard" in game_mode
           assert "ConfigureZone(EArcticWeatherPreset::Clear" in game_mode
+          assert "AudioEnvironmentClass" in game_mode_header
+          assert "World->SpawnActor<AArcticAudioEnvironment>(\n            AudioClass" in game_mode
           assert "GetWeatherAtLocation" in snowfall and "LocalWeather.SnowfallIntensity" in snowfall
           assert "GetWeatherAtLocation" in character and "LocalWeather.AirTemperatureC" in character
           assert "GetWeatherAtLocation(Deposit.Center)" in valley
@@ -147,7 +151,7 @@ jobs:
           assert "PlaySnowFootstep" in character and "PlaySnowTrail" in character
           assert "PlayIceCrack" in valley and "PlayTreeSnowShedding" in valley
           assert "SpawnActor<AArcticAudioEnvironment>" in game_mode
-          print("Project metadata, spatial weather, local weather sampling, environmental audio mixer, weather-aware ambience, ice/footstep/tree events, vegetation, ice cracks, footprints, and snow trails source checks passed.")
+          print("Project metadata, spatial weather, local weather sampling, configurable audio Blueprint class, environmental audio mixer, weather-aware ambience, ice/footstep/tree events, vegetation, ice cracks, footprints, and snow trails source checks passed.")
           PY
 
       - name: Check for accidental secrets
