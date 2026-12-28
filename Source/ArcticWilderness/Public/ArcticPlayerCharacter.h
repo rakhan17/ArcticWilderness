@@ -43,6 +43,8 @@ protected:
     void MoveRight(float Value);
     void Turn(float Value);
     void LookUp(float Value);
+    void TogglePause();
+    void UpdatePauseCamera(float DeltaSeconds);
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
     TObjectPtr<USpringArmComponent> CameraBoom;
@@ -70,6 +72,9 @@ private:
     float WindCameraDriftCentimeters = 1.8f;
 
     FVector CameraBaseLocation = FVector::ZeroVector;
+    float PauseCameraArmLength = 0.0f;
+    bool bPauseTransitionActive = false;
+    bool bPauseRequested = false;
     FRotator WindSwayRotation = FRotator::ZeroRotator;
     FVector WindSwayLocation = FVector::ZeroVector;
     float WindGustPhase = 0.0f;
