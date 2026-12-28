@@ -3,6 +3,7 @@
 #include "ArcticSnowTrail.h"
 #include "ArcticWeatherSubsystem.h"
 #include "ArcticAudioEnvironment.h"
+#include "ArcticPauseWidget.h"
 
 #include "Camera/CameraComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -14,6 +15,7 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerInput.h"
+#include "Blueprint/UserWidget.h"
 #include "Engine/World.h"
 #include "Engine/EngineTypes.h"
 
@@ -513,36 +515,62 @@ void AArcticPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerIn
 
 void AArcticPlayerCharacter::TogglePause()
 {
-    if (!CameraBoom || !GetWorld())
+    if (bPauseRequested)
     {
+        ResumeFromPause();
         return;
     }
 
     APlayerController* PlayerController = Cast<APlayerController>(GetController());
-    if (!PlayerController)
+    if (!CameraBoom || !GetWorld() || !PlayerController)
     {
         return;
     }
 
-    bPauseRequested = !bPauseRequested;
+    bPauseRequested = true;
     bPauseTransitionActive = true;
-    PlayerController->SetIgnoreMoveInput(bPauseRequested);
-    PlayerController->SetIgnoreLookInput(bPauseRequested);
+    PlayerController->SetIgnoreMoveInput(true);
+    PlayerController->SetIgnoreLookInput(true);
 
-    if (bPauseRequested)
+    if (!PauseWidget)
     {
-        GetWorld()->GetTimerManager().SetTimerForNextTick([this]()
-        {
-            if (GetWorld())
-            {
-                UGameplayStatics::SetGamePaused(GetWorld(), true);
-            }
-        });
+        PauseWidget = CreateWidget<UArcticPauseWidget>(PlayerController, UArcticPauseWidget::StaticClass());
     }
-    else
+
+    if (PauseWidget)
     {
-        UGameplayStatics::SetGamePaused(GetWorld(), false);
+        PauseWidget->AddToViewport(100);
+        PlayerController->bShowMouseCursor = true;
+        FInputModeUIOnly InputMode;
+        InputMode.SetWidgetToFocus(PauseWidget->TakeWidget());
+        InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+        PlayerController->SetInputMode(InputMode);
     }
+
+    UGameplayStatics::SetGamePaused(GetWorld(), true);
+}
+
+void AArcticPlayerCharacter::ResumeFromPause()
+{
+    APlayerController* PlayerController = Cast<APlayerController>(GetController());
+    if (!GetWorld() || !PlayerController)
+    {
+        return;
+    }
+
+    bPauseRequested = false;
+    bPauseTransitionActive = true;
+    UGameplayStatics::SetGamePaused(GetWorld(), false);
+
+    if (PauseWidget)
+    {
+        PauseWidget->RemoveFromParent();
+    }
+
+    PlayerController->bShowMouseCursor = false;
+    PlayerController->SetInputMode(FInputModeGameOnly());
+    PlayerController->SetIgnoreMoveInput(false);
+    PlayerController->SetIgnoreLookInput(false);
 }
 
 void AArcticPlayerCharacter::UpdatePauseCamera(const float DeltaSeconds)
