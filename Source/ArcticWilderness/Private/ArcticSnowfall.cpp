@@ -67,11 +67,13 @@ void AArcticSnowfall::Tick(const float DeltaSeconds)
 
     if (const UArcticWeatherSubsystem* Weather = World->GetSubsystem<UArcticWeatherSubsystem>())
     {
-        WindDirection = Weather->GetWindDirection();
-        WindSpeed = Weather->GetWindSpeed();
-        Gust = Weather->GetGustIntensity();
+        const FArcticWeatherSample LocalWeather = Weather->GetWeatherAtLocation(
+            PlayerPawn ? PlayerPawn->GetActorLocation() : GetActorLocation());
+        WindDirection = LocalWeather.WindDirection;
+        WindSpeed = LocalWeather.WindSpeed;
+        Gust = LocalWeather.GustIntensity;
         Shelter = Weather->GetForestShelter();
-        SnowfallIntensity = Weather->GetSnowfallIntensity();
+        SnowfallIntensity = LocalWeather.SnowfallIntensity;
     }
 
     const float GustWave = 1.0f + Gust * (0.35f + 0.25f * FMath::Sin(World->GetTimeSeconds() * 1.7f));
