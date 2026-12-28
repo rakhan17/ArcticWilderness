@@ -19,6 +19,26 @@ Environmental systems share one authoritative weather state. Wind direction, spe
 | AudioEnvironment | Wind, snow, ice, wildlife ambience | MetaSounds and attenuation |
 | UI | Main menu, settings, pause, credits | UMG / Common UI |
 
+## Current implementation
+
+- `AArcticPlayerCharacter`: first-person camera and basic movement bindings.
+- `AArcticGameMode`: selects the first-person pawn, creates the initial test environment, and provides a player start when the map has none.
+- `AArcticTestValley`: runtime-generated 1 km² terrain mesh, frozen lake plane, and combined low-poly conifer geometry.
+- `UArcticWeatherSubsystem`: shared wind direction, speed, and gust state exposed to Blueprint.
+
+The test valley is a geometry/layout greybox. It does not yet contain production landscape materials, realistic trees, dynamic snow, ice physics, or a complete lighting rig.
+
+## First playable milestone: Arctic Test Valley
+
+The current generated layout is the first structural step:
+
+- Rolling terrain with mountain forms and a sheltered basin.
+- Frozen-lake placeholder surface.
+- A compact procedural conifer grouping.
+- First-person spawn point.
+
+Next work should add a proper snow/ice material and lighting baseline, then weather-driven snow and tree response. The calmer pocket and active blizzard need to become distinct regional weather volumes rather than hard-coded visual labels.
+
 ## Simulation tiers
 
 - **Near:** collision, footprints, local snow displacement, object interaction.
@@ -26,16 +46,6 @@ Environmental systems share one authoritative weather state. Wind direction, spe
 - **Far:** GPU particles, material effects, terrain silhouettes, low-frequency updates.
 
 Do not persist every snow particle. Persist meaningful world changes such as footprint regions, snow deposits, avalanches, fallen trees, and world-time/weather state.
-
-## First playable milestone: Arctic Test Valley
-
-Build a contained test map before expanding the seamless world:
-
-- One frozen lake and shoreline.
-- One mountain slope and sheltered lowland.
-- A small conifer forest.
-- One active blizzard region and one calmer pocket.
-- First-person movement, wind, snow particles, footprints, tree response, and basic goggles effects.
 
 ## Experience flow
 
