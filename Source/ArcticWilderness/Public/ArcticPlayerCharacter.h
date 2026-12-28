@@ -7,6 +7,7 @@ class AArcticAudioEnvironment;
 #include "ArcticPlayerCharacter.generated.h"
 
 class UCameraComponent;
+class UArcticPauseWidget;
 class USpringArmComponent;
 class UInputComponent;
 class UProceduralMeshComponent;
@@ -33,6 +34,7 @@ public:
     AArcticPlayerCharacter();
 
     UCameraComponent* GetFirstPersonCamera() const { return FirstPersonCamera; }
+    void ResumeFromPause();
 
 protected:
     virtual void BeginPlay() override;
@@ -51,6 +53,9 @@ protected:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
     TObjectPtr<UCameraComponent> FirstPersonCamera;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UArcticPauseWidget> PauseWidget;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Arctic|Breath")
     TObjectPtr<UProceduralMeshComponent> BreathMesh;
