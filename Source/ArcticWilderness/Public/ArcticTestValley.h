@@ -10,6 +10,7 @@ class USkyLightComponent;
 class USkyAtmosphereComponent;
 class UExponentialHeightFogComponent;
 class APawn;
+class AArcticAudioEnvironment;
 
 struct FArcticSnowDeposit
 {
@@ -113,6 +114,7 @@ private:
     TArray<float> TreeHeights;
 
     float SnowSheddingCooldown = 0.0f;
+    TWeakObjectPtr<AArcticAudioEnvironment> AudioEnvironment;
 
     UPROPERTY(VisibleAnywhere, Category = "Arctic|Atmosphere")
     TObjectPtr<UDirectionalLightComponent> SunLight;
