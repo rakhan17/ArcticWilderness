@@ -32,6 +32,7 @@ private:
     void BuildFrozenLake();
     void BuildPineForest();
     void BuildSnowDrifts();
+    void UpdateFallingTreeSnow(float DeltaSeconds, const FVector& WindDirection, float WindSpeed, float GustIntensity);
     float SampleHeight(float X, float Y) const;
 
     UPROPERTY(VisibleAnywhere, Category = "Arctic|World")
@@ -51,6 +52,23 @@ private:
 
     UPROPERTY(VisibleAnywhere, Category = "Arctic|Snow")
     TObjectPtr<UProceduralMeshComponent> SnowDriftMesh;
+
+    UPROPERTY(VisibleAnywhere, Category = "Arctic|Snow")
+    TObjectPtr<UProceduralMeshComponent> FallingTreeSnowMesh;
+
+    UPROPERTY(Transient, Category = "Arctic|Snow")
+    TArray<FVector> FallingSnowPositions;
+
+    UPROPERTY(Transient, Category = "Arctic|Snow")
+    TArray<FVector> FallingSnowVelocities;
+
+    UPROPERTY(Transient, Category = "Arctic|Snow")
+    TArray<float> FallingSnowLifetimes;
+
+    UPROPERTY(Transient, Category = "Arctic|Vegetation")
+    TArray<float> TreeHeights;
+
+    float SnowSheddingCooldown = 0.0f;
 
     UPROPERTY(VisibleAnywhere, Category = "Arctic|Atmosphere")
     TObjectPtr<UDirectionalLightComponent> SunLight;
