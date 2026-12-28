@@ -1,0 +1,251 @@
+#include "ArcticTestValley.h"
+
+#include "ProceduralMeshComponent.h"
+
+namespace ArcticValley
+{
+    constexpr int32 TerrainQuads = 64;
+    constexpr float TerrainSize = 100000.0f; // 1 km
+    constexpr float LakeLevel = 110.0f;
+
+    static void AddCone(
+        const FVector& Center,
+        const float Radius,
+        const float Height,
+        const int32 Sides,
+        const FLinearColor& Color,
+        TArray<FVector>& Vertices,
+        TArray<int32>& Triangles,
+        TArray<FVector>& Normals,
+        TArray<FVector2D>& UVs,
+        TArray<FLinearColor>& Colors)
+    {
+        const int32 BaseIndex = Vertices.Num();
+        Vertices.Add(Center + FVector(0.0f, 0.0f, Height));
+        Normals.Add(FVector::UpVector);
+        UVs.Add(FVector2D(0.5f, 1.0f));
+        Colors.Add(Color);
+
+        for (int32 Side = 0; Side < Sides; ++Side)
+        {
+            const float Angle = 2.0f * PI * static_cast<float>(Side) / static_cast<float>(Sides);
+            const FVector Offset(FMath::Cos(Angle) * Radius, FMath::Sin(Angle) * Radius, 0.0f);
+            Vertices.Add(Center + Offset);
+            Normals.Add(FVector(Offset.X, Offset.Y, Radius * 0.35f).GetSafeNormal());
+            UVs.Add(FVector2D(static_cast<float>(Side) / Sides, 0.0f));
+            Colors.Add(Color);
+        }
+
+        for (int32 Side = 0; Side < Sides; ++Side)
+        {
+            const int32 A = BaseIndex + 1 + Side;
+            const int32 B = BaseIndex + 1 + ((Side + 1) % Sides);
+            Triangles.Append({ BaseIndex, A, B });
+        }
+    }
+
+    static void AddCylinder(
+        const FVector& Center,
+        const float Radius,
+        const float Height,
+        const int32 Sides,
+        const FLinearColor& Color,
+        TArray<FVector>& Vertices,
+        TArray<int32>& Triangles,
+        TArray<FVector>& Normals,
+        TArray<FVector2D>& UVs,
+        TArray<FLinearColor>& Colors)
+    {
+        const int32 BaseIndex = Vertices.Num();
+        for (int32 Ring = 0; Ring < 2; ++Ring)
+        {
+            for (int32 Side = 0; Side < Sides; ++Side)
+            {
+                const float Angle = 2.0f * PI * static_cast<float>(Side) / static_cast<float>(Sides);
+                const FVector Radial(FMath::Cos(Angle), FMath::Sin(Angle), 0.0f);
+                Vertices.Add(Center + Radial * Radius + FVector(0.0f, 0.0f, Ring * Height));
+                Normals.Add(Radial);
+                UVs.Add(FVector2D(static_cast<float>(Side) / Sides, static_cast<float>(Ring)));
+                Colors.Add(Color);
+            }
+        }
+
+        for (int32 Side = 0; Side < Sides; ++Side)
+        {
+            const int32 Next = (Side + 1) % Sides;
+            const int32 A = BaseIndex + Side;
+            const int32 B = BaseIndex + Next;
+            const int32 C = BaseIndex + Sides + Next;
+            const int32 D = BaseIndex + Sides + Side;
+            Triangles.Append({ A, B, C, A, C, D });
+        }
+    }
+}
+
+AArcticTestValley::AArcticTestValley()
+{
+    PrimaryActorTick.bCanEverTick = false;
+    SetActorTickEnabled(false);
+
+    TerrainMesh = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("Terrain"));
+    SetRootComponent(TerrainMesh);
+    TerrainMesh->bUseAsyncCooking = true;
+
+    LakeMesh = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("FrozenLake"));
+    LakeMesh->SetupAttachment(TerrainMesh);
+    LakeMesh->bUseAsyncCooking = true;
+
+    ForestMesh = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("PineForest"));
+    ForestMesh->SetupAttachment(TerrainMesh);
+}
+
+void AArcticTestValley::BeginPlay()
+{
+    Super::BeginPlay();
+    BuildTerrain();
+    BuildFrozenLake();
+    BuildPineForest();
+}
+
+float AArcticTestValley::SampleHeight(const float X, const float Y) const
+{
+    const float BroadRidge = FMath::Sin(X * 0.000075f + 0.4f) * 620.0f
+        + FMath::Cos(Y * 0.000061f - 0.8f) * 460.0f;
+    const float RidgeLine = FMath::Sin((X + Y) * 0.00012f) * 270.0f;
+    const float MountainA = 1750.0f * FMath::Exp(-(
+        FMath::Square((X - 24500.0f) / 14500.0f)
+        + FMath::Square((Y - 26500.0f) / 19000.0f)));
+    const float MountainB = 1250.0f * FMath::Exp(-(
+        FMath::Square((X + 30500.0f) / 17000.0f)
+        + FMath::Square((Y + 19000.0f) / 14500.0f)));
+    const float ValleyBasin = -360.0f * FMath::Exp(-(
+        FMath::Square((X + 5000.0f) / 25000.0f)
+        + FMath::Square((Y + 6000.0f) / 22000.0f)));
+
+    return BroadRidge + RidgeLine + MountainA + MountainB + ValleyBasin - 180.0f;
+}
+
+void AArcticTestValley::BuildTerrain()
+{
+    using namespace ArcticValley;
+
+    TArray<FVector> Vertices;
+    TArray<int32> Triangles;
+    TArray<FVector> Normals;
+    TArray<FVector2D> UVs;
+    TArray<FLinearColor> Colors;
+
+    const int32 VerticesPerSide = TerrainQuads + 1;
+    const float Step = TerrainSize / TerrainQuads;
+    const float HalfSize = TerrainSize * 0.5f;
+    Vertices.Reserve(VerticesPerSide * VerticesPerSide);
+    Normals.Reserve(VerticesPerSide * VerticesPerSide);
+    UVs.Reserve(VerticesPerSide * VerticesPerSide);
+    Colors.Reserve(VerticesPerSide * VerticesPerSide);
+    Triangles.Reserve(TerrainQuads * TerrainQuads * 6);
+
+    for (int32 Y = 0; Y < VerticesPerSide; ++Y)
+    {
+        for (int32 X = 0; X < VerticesPerSide; ++X)
+        {
+            const float LocalX = -HalfSize + X * Step;
+            const float LocalY = -HalfSize + Y * Step;
+            const float Height = SampleHeight(LocalX, LocalY);
+            const float SlopeX = SampleHeight(LocalX + 100.0f, LocalY) - SampleHeight(LocalX - 100.0f, LocalY);
+            const float SlopeY = SampleHeight(LocalX, LocalY + 100.0f) - SampleHeight(LocalX, LocalY - 100.0f);
+
+            Vertices.Add(FVector(LocalX, LocalY, Height));
+            Normals.Add(FVector(-SlopeX, -SlopeY, 200.0f).GetSafeNormal());
+            UVs.Add(FVector2D(static_cast<float>(X) / TerrainQuads, static_cast<float>(Y) / TerrainQuads));
+
+            const float HeightBlend = FMath::Clamp((Height + 300.0f) / 2200.0f, 0.0f, 1.0f);
+            Colors.Add(FLinearColor::LerpUsingHSV(
+                FLinearColor(0.38f, 0.43f, 0.44f, 1.0f),
+                FLinearColor(0.78f, 0.83f, 0.85f, 1.0f),
+                HeightBlend));
+        }
+    }
+
+    for (int32 Y = 0; Y < TerrainQuads; ++Y)
+    {
+        for (int32 X = 0; X < TerrainQuads; ++X)
+        {
+            const int32 A = Y * VerticesPerSide + X;
+            const int32 B = A + 1;
+            const int32 C = A + VerticesPerSide;
+            const int32 D = C + 1;
+            Triangles.Append({ A, C, B, B, C, D });
+        }
+    }
+
+    TerrainMesh->CreateMeshSection_LinearColor(0, Vertices, Triangles, Normals, UVs, Colors, {}, true);
+}
+
+void AArcticTestValley::BuildFrozenLake()
+{
+    using namespace ArcticValley;
+
+    const float HalfLake = 11200.0f;
+    const float CenterX = -11500.0f;
+    const float CenterY = -13500.0f;
+    const float Z = LakeLevel;
+
+    TArray<FVector> Vertices = {
+        FVector(CenterX - HalfLake, CenterY - HalfLake, Z),
+        FVector(CenterX + HalfLake, CenterY - HalfLake, Z),
+        FVector(CenterX - HalfLake, CenterY + HalfLake, Z),
+        FVector(CenterX + HalfLake, CenterY + HalfLake, Z)
+    };
+    TArray<int32> Triangles = { 0, 1, 2, 2, 1, 3 };
+    TArray<FVector> Normals(4, FVector::UpVector);
+    TArray<FVector2D> UVs = {
+        FVector2D(0.0f, 0.0f), FVector2D(1.0f, 0.0f),
+        FVector2D(0.0f, 1.0f), FVector2D(1.0f, 1.0f)
+    };
+    TArray<FLinearColor> Colors(4, FLinearColor(0.56f, 0.72f, 0.78f, 1.0f));
+
+    LakeMesh->CreateMeshSection_LinearColor(0, Vertices, Triangles, Normals, UVs, Colors, {}, true);
+}
+
+void AArcticTestValley::BuildPineForest()
+{
+    using namespace ArcticValley;
+
+    TArray<FVector> Vertices;
+    TArray<int32> Triangles;
+    TArray<FVector> Normals;
+    TArray<FVector2D> UVs;
+    TArray<FLinearColor> Colors;
+
+    constexpr int32 TreeCount = 145;
+    constexpr int32 Sides = 7;
+
+    for (int32 Index = 0; Index < TreeCount; ++Index)
+    {
+        const float Angle = Index * 2.39996323f;
+        const float Radius = 14500.0f + (Index % 13) * 1650.0f;
+        const float X = 19000.0f + FMath::Cos(Angle) * Radius;
+        const float Y = -9000.0f + FMath::Sin(Angle) * Radius;
+
+        if (FMath::Abs(X + 11500.0f) < 14500.0f && FMath::Abs(Y + 13500.0f) < 14500.0f)
+        {
+            continue;
+        }
+
+        const float Ground = SampleHeight(X, Y);
+        const float TreeHeight = 520.0f + (Index % 9) * 78.0f;
+        const float TreeRadius = TreeHeight * 0.24f;
+        const FVector Base(X, Y, Ground);
+
+        AddCylinder(Base, TreeRadius * 0.18f, TreeHeight * 0.34f, Sides,
+            FLinearColor(0.20f, 0.17f, 0.13f, 1.0f), Vertices, Triangles, Normals, UVs, Colors);
+
+        AddCone(Base + FVector(0.0f, 0.0f, TreeHeight * 0.18f), TreeRadius, TreeHeight * 0.62f, Sides,
+            FLinearColor(0.16f, 0.25f, 0.23f, 1.0f), Vertices, Triangles, Normals, UVs, Colors);
+        AddCone(Base + FVector(0.0f, 0.0f, TreeHeight * 0.42f), TreeRadius * 0.78f, TreeHeight * 0.48f, Sides,
+            FLinearColor(0.22f, 0.32f, 0.29f, 1.0f), Vertices, Triangles, Normals, UVs, Colors);
+    }
+
+    ForestMesh->CreateMeshSection_LinearColor(0, Vertices, Triangles, Normals, UVs, Colors, {}, false);
+    ForestMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+}
