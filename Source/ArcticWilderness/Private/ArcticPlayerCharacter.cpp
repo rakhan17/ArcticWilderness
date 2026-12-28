@@ -3,6 +3,9 @@
 #include "ArcticWeatherSubsystem.h"
 
 #include "Camera/CameraComponent.h"
+#include "Components/ProceduralMeshComponent.h"
+#include "Materials/MaterialInterface.h"
+#include "UObject/ConstructorHelpers.h"
 #include "Components/InputComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Engine/World.h"
@@ -26,12 +29,27 @@ AArcticPlayerCharacter::AArcticPlayerCharacter()
     FirstPersonCamera->SetRelativeLocation(FVector(0.0f, 0.0f, 64.0f));
     FirstPersonCamera->bUsePawnControlRotation = true;
     CameraBaseLocation = FirstPersonCamera->GetRelativeLocation();
+
+    BreathMesh = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("BreathMesh"));
+    BreathMesh->SetupAttachment(FirstPersonCamera);
+    BreathMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    BreathMesh->SetGenerateOverlapEvents(false);
+    BreathMesh->SetCastShadow(false);
+    BreathMesh->SetReceivesDecals(false);
+
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> BreathMaterial(
+        TEXT("/Engine/EngineMaterials/DefaultParticle.DefaultParticle"));
+    if (BreathMaterial.Succeeded())
+    {
+        BreathMesh->SetMaterial(0, BreathMaterial.Object);
+    }
 }
 
 void AArcticPlayerCharacter::Tick(const float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     UpdateWindResponse(DeltaSeconds);
+    UpdateBreath(DeltaSeconds);
 
     const FVector Velocity = GetVelocity();
     const FVector HorizontalVelocity(Velocity.X, Velocity.Y, 0.0f);
@@ -104,6 +122,145 @@ void AArcticPlayerCharacter::UpdateWindResponse(const float DeltaSeconds)
 
     FirstPersonCamera->SetRelativeRotation(WindSwayRotation);
     FirstPersonCamera->SetRelativeLocation(CameraBaseLocation + WindSwayLocation);
+}
+
+
+void AArcticPlayerCharacter::UpdateBreath(const float DeltaSeconds)
+{
+    if (!FirstPersonCamera || !BreathMesh || !GetWorld())
+    {
+        return;
+    }
+
+    const UArcticWeatherSubsystem* Weather = GetWorld()->GetSubsystem<UArcticWeatherSubsystem>();
+    if (!Weather)
+    {
+        return;
+    }
+
+    // Cold air makes exhaled moisture visible. Warm conditions smoothly suppress it.
+    const float TemperatureC = Weather->GetAirTemperatureC();
+    const float ColdFactor = FMath::Clamp((5.0f - TemperatureC) / 30.0f, 0.0f, 1.0f);
+
+    if (ColdFactor > 0.05f)
+    {
+        BreathAccumulator += DeltaSeconds;
+        const float MovementFactor = GetVelocity().Size2D() > 100.0f ? 1.18f : 1.0f;
+        const float BreathInterval = FMath::Lerp(3.15f, 2.65f, ColdFactor) / MovementFactor;
+
+        if (BreathAccumulator >= BreathInterval)
+        {
+            BreathAccumulator = 0.0f;
+
+            FArcticBreathPuff Puff;
+            Puff.Location = FVector(34.0f, FMath::FRandRange(-1.8f, 1.8f), -11.0f);
+            Puff.Velocity = FVector(48.0f, 0.0f, 16.0f);
+            Puff.Lifetime = FMath::FRandRange(1.45f, 2.05f);
+            Puff.Size = FMath::Lerp(6.5f, 10.0f, ColdFactor);
+            BreathPuffs.Add(Puff);
+        }
+    }
+    else
+    {
+        BreathAccumulator = 0.0f;
+    }
+
+    const FVector WorldWind = Weather->GetWindDirection().GetSafeNormal2D();
+    const FVector CameraWind = FirstPersonCamera->GetComponentTransform()
+        .InverseTransformVectorNoScale(WorldWind).GetSafeNormal();
+    const float WindDrift = FMath::Clamp(Weather->GetWindSpeed() / 700.0f, 0.0f, 1.0f);
+
+    for (FArcticBreathPuff& Puff : BreathPuffs)
+    {
+        Puff.Age += DeltaSeconds;
+        Puff.Velocity += (CameraWind * (18.0f + WindDrift * 72.0f) + FVector(0.0f, 0.0f, 8.0f)) * DeltaSeconds;
+        Puff.Velocity *= FMath::Exp(-0.38f * DeltaSeconds);
+        Puff.Location += Puff.Velocity * DeltaSeconds;
+    }
+
+    for (int32 Index = BreathPuffs.Num() - 1; Index >= 0; --Index)
+    {
+        if (BreathPuffs[Index].Age >= BreathPuffs[Index].Lifetime)
+        {
+            BreathPuffs.RemoveAtSwap(Index, 1, EAllowShrinking::No);
+        }
+    }
+
+    RebuildBreathMesh(ColdFactor);
+}
+
+void AArcticPlayerCharacter::RebuildBreathMesh(const float ColdFactor)
+{
+    if (!BreathMesh)
+    {
+        return;
+    }
+
+    if (BreathPuffs.IsEmpty() || ColdFactor <= 0.05f)
+    {
+        if (bBreathMeshCreated)
+        {
+            BreathMesh->ClearMeshSection(0);
+            bBreathMeshCreated = false;
+        }
+        return;
+    }
+
+    TArray<FVector> Vertices;
+    TArray<int32> Triangles;
+    TArray<FVector> Normals;
+    TArray<FVector2D> UVs;
+    TArray<FLinearColor> Colors;
+    TArray<FProcMeshTangent> Tangents;
+
+    Vertices.Reserve(BreathPuffs.Num() * 12);
+    Triangles.Reserve(BreathPuffs.Num() * 18);
+    Normals.Reserve(BreathPuffs.Num() * 12);
+    UVs.Reserve(BreathPuffs.Num() * 12);
+    Colors.Reserve(BreathPuffs.Num() * 12);
+
+    for (const FArcticBreathPuff& Puff : BreathPuffs)
+    {
+        const float LifeAlpha = FMath::Clamp(1.0f - Puff.Age / Puff.Lifetime, 0.0f, 1.0f);
+        const float FadeIn = FMath::Clamp(Puff.Age / 0.16f, 0.0f, 1.0f);
+        const float Opacity = LifeAlpha * FadeIn * ColdFactor * 0.34f;
+        const float Expansion = 1.0f + (Puff.Age / Puff.Lifetime) * 1.25f;
+        const FVector Center = Puff.Location;
+
+        // Three overlapping camera-facing quads create a soft, layered breath puff.
+        for (int32 Layer = 0; Layer < 3; ++Layer)
+        {
+            const float LayerScale = Expansion * (1.0f + Layer * 0.24f);
+            const FVector LayerCenter = Center + FVector(0.0f, (Layer - 1) * 2.2f, Layer * 1.7f);
+            const float HalfWidth = Puff.Size * LayerScale;
+            const float HalfHeight = Puff.Size * 0.62f * LayerScale;
+            const int32 Base = Vertices.Num();
+
+            Vertices.Add(LayerCenter + FVector(0.0f, -HalfWidth, -HalfHeight));
+            Vertices.Add(LayerCenter + FVector(0.0f, HalfWidth, -HalfHeight));
+            Vertices.Add(LayerCenter + FVector(0.0f, HalfWidth, HalfHeight));
+            Vertices.Add(LayerCenter + FVector(0.0f, -HalfWidth, HalfHeight));
+
+            Triangles.Append({Base, Base + 2, Base + 1, Base, Base + 3, Base + 2});
+            for (int32 VertexIndex = 0; VertexIndex < 4; ++VertexIndex)
+            {
+                Normals.Add(FVector(-1.0f, 0.0f, 0.0f));
+                UVs.Add(FVector2D(VertexIndex == 1 || VertexIndex == 2 ? 1.0f : 0.0f,
+                    VertexIndex >= 2 ? 1.0f : 0.0f));
+                Colors.Add(FLinearColor(0.78f, 0.88f, 1.0f, Opacity / (1.0f + Layer * 0.65f)));
+            }
+        }
+    }
+
+    if (bBreathMeshCreated)
+    {
+        BreathMesh->UpdateMeshSection_LinearColor(0, Vertices, Normals, UVs, Colors, Tangents);
+    }
+    else
+    {
+        BreathMesh->CreateMeshSection_LinearColor(0, Vertices, Triangles, Normals, UVs, Colors, Tangents, false);
+        bBreathMeshCreated = true;
+    }
 }
 
 void AArcticPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
