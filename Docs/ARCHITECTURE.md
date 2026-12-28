@@ -21,7 +21,7 @@ Environmental systems share one authoritative weather state. Wind direction, spe
 
 ## Current implementation
 
-- `AArcticPlayerCharacter`: first-person camera, basic movement bindings, smoothed wind-driven camera lean/drift, and a lightweight breath-puff mesh driven by ambient temperature and sheltered wind.
+- `AArcticPlayerCharacter`: first-person camera, basic movement bindings, smoothed wind-driven camera lean/drift, a lightweight breath-puff mesh, and a goggles overlay with frost, rim snow, and condensation driven by ambient temperature, movement, and sheltered wind.
 - `UArcticWeatherSubsystem`: shared wind/shelter state plus ambient air temperature (default -18°C), exposed to Blueprint for regional weather control.
 - `AArcticGameMode`: selects the first-person pawn, creates the initial test environment, and provides a player start when the map has none.
 - `AArcticTestValley`: runtime-generated 1 km² terrain mesh, frozen lake plane, and combined low-poly conifer geometry.
@@ -38,7 +38,7 @@ The current generated layout is the first structural step:
 - A compact procedural conifer grouping.
 - First-person spawn point.
 
-The first wind-driven snowfall pass, forest shelter estimate, subtle first-person camera wind response, and cold-air breath prototype are now present. Next work should add authored snow/ice materials and accumulation, then regional storm transitions. The calmer pocket and active blizzard need to become distinct regional weather volumes rather than hard-coded visual labels.
+The first wind-driven snowfall pass, forest shelter estimate, subtle first-person camera wind response, cold-air breath prototype, and first-person goggles frost/snow/condensation overlay are now present. Next work should add authored snow/ice materials and accumulation, then regional storm transitions. The calmer pocket and active blizzard need to become distinct regional weather volumes rather than hard-coded visual labels.
 
 ## Simulation tiers
 
