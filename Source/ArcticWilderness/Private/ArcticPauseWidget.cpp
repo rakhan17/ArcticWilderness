@@ -7,6 +7,7 @@
 #include "Components/Overlay.h"
 #include "Components/OverlaySlot.h"
 #include "Components/SizeBox.h"
+#include "Components/Slider.h"
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
@@ -14,6 +15,7 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "Blueprint/WidgetTree.h"
 #include "Styling/CoreStyle.h"
+#include "GameFramework/GameUserSettings.h"
 
 void UArcticPauseWidget::NativeConstruct()
 {
@@ -100,11 +102,53 @@ void UArcticPauseWidget::BuildSettingsPage()
 
     MenuItems->ClearChildren();
 
-    UTextBlock* Info = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
-    Info->SetText(FText::FromString(TEXT("SETTINGS\n\nGameplay and graphics controls will appear here when their runtime options are connected. This prototype keeps the current settings unchanged.")));
-    Info->SetAutoWrapText(true);
-    Info->SetColorAndOpacity(FSlateColor(FLinearColor(0.78f, 0.84f, 0.9f)));
-    MenuItems->AddChildToVerticalBox(Info);
+    UTextBlock* Heading = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
+    Heading->SetText(FText::FromString(TEXT("SETTINGS")));
+    Heading->SetColorAndOpacity(FSlateColor(FLinearColor::White));
+    Heading->SetFont(FSlateFontInfo(FCoreStyle::GetDefaultFont(), 20));
+    MenuItems->AddChildToVerticalBox(Heading);
+
+    AArcticPlayerCharacter* Player = Cast<AArcticPlayerCharacter>(GetOwningPlayerPawn());
+
+    auto AddSliderRow = [this](const FString& Label, const float InitialValue) -> USlider*
+    {
+        UTextBlock* LabelText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
+        LabelText->SetText(FText::FromString(Label));
+        LabelText->SetColorAndOpacity(FSlateColor(FLinearColor(0.78f, 0.84f, 0.9f)));
+        if (UVerticalBoxSlot* LabelSlot = MenuItems->AddChildToVerticalBox(LabelText))
+            LabelSlot->SetPadding(FMargin(0.0f, 10.0f, 0.0f, 2.0f));
+
+        USlider* Slider = WidgetTree->ConstructWidget<USlider>(USlider::StaticClass());
+        Slider->SetStepSize(0.01f);
+        Slider->SetValue(InitialValue);
+        if (UVerticalBoxSlot* SliderSlot = MenuItems->AddChildToVerticalBox(Slider))
+            SliderSlot->SetPadding(FMargin(0.0f, 0.0f, 0.0f, 5.0f));
+        return Slider;
+    };
+
+    const float SensitivityValue = Player
+        ? FMath::GetMappedRangeValueClamped(FVector2D(0.2f, 2.5f), FVector2D(0.0f, 1.0f), Player->GetMouseSensitivity())
+        : 0.35f;
+    SensitivitySlider = AddSliderRow(TEXT("MOUSE SENSITIVITY"), SensitivityValue);
+    SensitivitySlider->OnValueChanged.AddDynamic(this, &UArcticPauseWidget::OnSensitivityChanged);
+
+    const float FOVValue = Player
+        ? FMath::GetMappedRangeValueClamped(FVector2D(70.0f, 110.0f), FVector2D(0.0f, 1.0f), Player->GetCameraFieldOfView())
+        : 0.5f;
+    FOVSlider = AddSliderRow(TEXT("FIELD OF VIEW"), FOVValue);
+    FOVSlider->OnValueChanged.AddDynamic(this, &UArcticPauseWidget::OnFOVChanged);
+
+    UGameUserSettings* UserSettings = UGameUserSettings::GetGameUserSettings();
+    const int32 CurrentQuality = UserSettings ? UserSettings->GetOverallScalabilityLevel() : 2;
+    GraphicsQualitySlider = AddSliderRow(TEXT("GRAPHICS QUALITY"), FMath::Clamp(CurrentQuality / 3.0f, 0.0f, 1.0f));
+    GraphicsQualitySlider->OnValueChanged.AddDynamic(this, &UArcticPauseWidget::OnGraphicsQualityChanged);
+
+    UTextBlock* Hint = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
+    Hint->SetText(FText::FromString(TEXT("Changes apply immediately. Mouse sensitivity and FOV are saved to the local game config.")));
+    Hint->SetAutoWrapText(true);
+    Hint->SetColorAndOpacity(FSlateColor(FLinearColor(0.48f, 0.58f, 0.68f)));
+    if (UVerticalBoxSlot* HintSlot = MenuItems->AddChildToVerticalBox(Hint))
+        HintSlot->SetPadding(FMargin(0.0f, 8.0f, 0.0f, 4.0f));
 
     if (UButton* Back = AddMenuButton(MenuItems, FText::FromString(TEXT("BACK"))))
         Back->OnClicked.AddDynamic(this, &UArcticPauseWidget::OnBackClicked);
@@ -159,4 +203,32 @@ void UArcticPauseWidget::OnConfirmExitClicked()
 void UArcticPauseWidget::OnCancelExitClicked()
 {
     BuildMainMenu();
+}
+
+void UArcticPauseWidget::OnSensitivityChanged(const float Value)
+{
+    if (AArcticPlayerCharacter* Player = Cast<AArcticPlayerCharacter>(GetOwningPlayerPawn()))
+    {
+        Player->SetMouseSensitivity(FMath::GetMappedRangeValueClamped(
+            FVector2D(0.0f, 1.0f), FVector2D(0.2f, 2.5f), Value));
+    }
+}
+
+void UArcticPauseWidget::OnFOVChanged(const float Value)
+{
+    if (AArcticPlayerCharacter* Player = Cast<AArcticPlayerCharacter>(GetOwningPlayerPawn()))
+    {
+        Player->SetCameraFieldOfView(FMath::GetMappedRangeValueClamped(
+            FVector2D(0.0f, 1.0f), FVector2D(70.0f, 110.0f), Value));
+    }
+}
+
+void UArcticPauseWidget::OnGraphicsQualityChanged(const float Value)
+{
+    if (UGameUserSettings* UserSettings = UGameUserSettings::GetGameUserSettings())
+    {
+        const int32 QualityLevel = FMath::Clamp(FMath::RoundToInt(Value * 3.0f), 0, 3);
+        UserSettings->SetOverallScalabilityLevel(QualityLevel);
+        UserSettings->ApplySettings(false);
+    }
 }
