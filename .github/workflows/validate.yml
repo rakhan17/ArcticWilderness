@@ -64,7 +64,7 @@ jobs:
           valley = Path("Source/ArcticWilderness/Private/ArcticTestValley.cpp").read_text()
           assert "BuildSnowDrifts" in valley and "GetWindSpeed" in valley
           assert "AArcticTestValley::Tick" in valley
-          assert "GetGustIntensity" in valley and "Tree->SetRelativeRotation" in valley
+          assert "GetBaseGustIntensity" in valley and "Tree->SetRelativeRotation" in valley
           assert "WindTrees" in valley
           assert "UpdateFallingTreeSnow" in valley
           assert "FallingTreeSnowMesh" in valley
