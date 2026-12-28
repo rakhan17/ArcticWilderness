@@ -56,7 +56,7 @@ Do not persist every snow particle. Persist meaningful world changes such as foo
 A live cabin scene: warm window light, chimney smoke, a gently rocking chair, wind moving trees, and snowfall. Three primary actions only: Explore, Settings, Credits.
 
 ### Pause
-Escape opens a native C++ UMG pause overlay with Continue, Settings, and Out. Continue restores game input and eases the camera boom back to first person. Settings currently displays an honest prototype placeholder rather than exposing non-functional controls. Out opens a separate confirmation view before quitting. The pause widget is constructed in code, so no external Widget Blueprint asset is required.
+Escape opens a native C++ UMG pause overlay with Continue, Settings, and Out. Continue restores game input and eases the camera boom back to first person. Settings currently exposes working mouse sensitivity, field-of-view, and overall graphics-quality sliders. Sensitivity and FOV are written to the local Game config; graphics quality is applied through `UGameUserSettings`. Audio, key rebinding, resolution selection, accessibility, and update checks remain unimplemented until their assets/runtime integrations are added. Out opens a separate confirmation view before quitting. The pause widget is constructed in code, so no external Widget Blueprint asset is required.
 
 ### Settings
 Controls, graphics, audio, gameplay/accessibility, system information, and a GitHub-backed Check for Updates entry. Options must reflect actual platform capabilities.
