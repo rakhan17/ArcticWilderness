@@ -17,6 +17,7 @@ public:
     AArcticWeatherZone();
 
     float GetInfluenceAtLocation(const FVector& WorldLocation) const;
+    void ConfigureZone(EArcticWeatherPreset Preset, int32 InPriority);
     EArcticWeatherPreset GetPreset() const { return WeatherPreset; }
     int32 GetPriority() const { return Priority; }
 
