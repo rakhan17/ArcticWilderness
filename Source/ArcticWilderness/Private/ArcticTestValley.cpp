@@ -1,5 +1,6 @@
 #include "ArcticTestValley.h"
 #include "ArcticWeatherSubsystem.h"
+#include "ArcticAudioEnvironment.h"
 
 #include "ProceduralMeshComponent.h"
 #include "GameFramework/Pawn.h"
@@ -150,6 +151,8 @@ AArcticTestValley::AArcticTestValley()
 void AArcticTestValley::BeginPlay()
 {
     Super::BeginPlay();
+    AudioEnvironment = Cast<AArcticAudioEnvironment>(
+        UGameplayStatics::GetActorOfClass(GetWorld(), AArcticAudioEnvironment::StaticClass()));
     BuildTerrain();
     BuildFrozenLake();
     BuildPineForest();
@@ -314,10 +317,12 @@ void AArcticTestValley::UpdateIceCracks(
         IceCrackCooldown = FMath::Lerp(2.2f, 0.85f, Stress);
         AddIceCrack(LocalPlayer, EstimatedIceThicknessCm);
         RebuildIceCrackMesh();
-        OnIceCrackGenerated(
-            EstimatedIceThicknessCm,
-            LakeMesh->GetComponentTransform().TransformPosition(LocalPlayer),
-            Stress);
+        const FVector CrackWorldLocation = LakeMesh->GetComponentTransform().TransformPosition(LocalPlayer);
+        OnIceCrackGenerated(EstimatedIceThicknessCm, CrackWorldLocation, Stress);
+        if (AudioEnvironment.IsValid())
+        {
+            AudioEnvironment->PlayIceCrack(CrackWorldLocation, Stress);
+        }
     }
 }
 
@@ -617,6 +622,11 @@ void AArcticTestValley::UpdateFallingTreeSnow(
                     FMath::FRandRange(-Spread, Spread), BranchHeight);
 
                 FallingSnowPositions.Add(TreeLocation + LocalOffset);
+                if (EmitIndex == 0 && AudioEnvironment.IsValid())
+                {
+                    AudioEnvironment->PlayTreeSnowShedding(
+                        GetActorTransform().TransformPosition(TreeLocation + LocalOffset), GustIntensity);
+                }
                 FallingSnowVelocities.Add(WindDirection * (WindSpeed * 0.10f)
                     + FVector(FMath::FRandRange(-35.0f, 35.0f),
                         FMath::FRandRange(-35.0f, 35.0f),
