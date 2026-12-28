@@ -25,6 +25,7 @@ public:
 
 protected:
     virtual void BeginPlay() override;
+    virtual void Tick(float DeltaSeconds) override;
 
 private:
     void BuildTerrain();
@@ -39,8 +40,14 @@ private:
     UPROPERTY(VisibleAnywhere, Category = "Arctic|World")
     TObjectPtr<UProceduralMeshComponent> LakeMesh;
 
-    UPROPERTY(VisibleAnywhere, Category = "Arctic|World")
-    TObjectPtr<UProceduralMeshComponent> ForestMesh;
+    UPROPERTY(Transient, Category = "Arctic|Vegetation")
+    TArray<TObjectPtr<UProceduralMeshComponent>> WindTrees;
+
+    UPROPERTY(Transient, Category = "Arctic|Vegetation")
+    TArray<float> TreeSwayPhases;
+
+    UPROPERTY(Transient, Category = "Arctic|Vegetation")
+    TArray<float> TreeSwayResponses;
 
     UPROPERTY(VisibleAnywhere, Category = "Arctic|Snow")
     TObjectPtr<UProceduralMeshComponent> SnowDriftMesh;
