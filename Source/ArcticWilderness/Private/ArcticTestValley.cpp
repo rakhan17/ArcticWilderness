@@ -491,11 +491,6 @@ void AArcticTestValley::Tick(const float DeltaSeconds)
     const UArcticWeatherSubsystem* IceWeather = World->GetSubsystem<UArcticWeatherSubsystem>();
     UpdateIceCracks(DeltaSeconds, PlayerPawn, IceWeather ? IceWeather->GetAirTemperatureC() : -18.0f);
 
-    if (WindTrees.IsEmpty())
-    {
-        return;
-    }
-
     FVector WindDirection(1.0f, 0.22f, 0.0f);
     float WindSpeed = 480.0f;
     float GustIntensity = 0.32f;
