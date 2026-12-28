@@ -21,11 +21,12 @@ void AArcticFootprint::BeginPlay()
 void AArcticFootprint::BuildImprint()
 {
     constexpr int32 Segments = 16;
-    constexpr int32 Rings = 3;
-    constexpr float Length = 62.0f;
-    constexpr float Width = 34.0f;
-    const float RingScale[Rings] = { 0.58f, 1.0f, 1.13f };
-    const float RingHeight[Rings] = { -0.9f, 0.0f, 1.1f };
+    constexpr int32 Rings = 4;
+    constexpr float Length = 68.0f;
+    constexpr float Width = 38.0f;
+    // A deep sole, compressed transition, raised powder lip, and soft outer edge.
+    const float RingScale[Rings] = { 0.48f, 0.82f, 1.0f, 1.18f };
+    const float RingHeight[Rings] = { -2.8f, -1.5f, 0.35f, 1.45f };
     TArray<FVector> Vertices;
     TArray<int32> Triangles;
     TArray<FVector> Normals;
@@ -42,8 +43,8 @@ void AArcticFootprint::BuildImprint()
             Vertices.Add(FVector(X, Y, RingHeight[Ring]));
             Normals.Add(FVector::UpVector);
             UVs.Add(FVector2D(0.5f + X / Width, 0.5f + Y / Length));
-            const float Shade = Ring == 2 ? 0.68f : (Ring == 0 ? 0.48f : 0.58f);
-            Colors.Add(FLinearColor(Shade, Shade + 0.08f, Shade + 0.12f, 1.0f));
+            const float Shade = Ring == 3 ? 0.72f : (Ring == 0 ? 0.43f : (Ring == 1 ? 0.51f : 0.62f));
+            Colors.Add(FLinearColor(Shade, Shade + 0.075f, Shade + 0.11f, 1.0f));
         }
     }
     for (int32 Ring = 0; Ring < Rings - 1; ++Ring)
