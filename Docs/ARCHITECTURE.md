@@ -24,7 +24,7 @@ Environmental systems share one authoritative weather state. Wind direction, spe
 - `AArcticPlayerCharacter`: first-person camera and basic movement bindings.
 - `AArcticGameMode`: selects the first-person pawn, creates the initial test environment, and provides a player start when the map has none.
 - `AArcticTestValley`: runtime-generated 1 km² terrain mesh, frozen lake plane, and combined low-poly conifer geometry.
-- `UArcticWeatherSubsystem`: shared wind direction, speed, and gust state exposed to Blueprint.
+- `UArcticWeatherSubsystem`: shared wind direction, speed, and gust state exposed to Blueprint.\n- `AArcticSnowfall`: a 420-particle camera-facing snowfall field. It reads the shared wind/gust state and updates one combined procedural mesh; flakes have no individual physics or collision.
 
 The test valley is a geometry/layout greybox with a baseline polar sun, Sky Atmosphere, skylight capture, and height fog. It does not yet contain production landscape materials, realistic trees, dynamic snow, ice physics, or a finished cinematic lighting pass.
 
@@ -37,7 +37,7 @@ The current generated layout is the first structural step:
 - A compact procedural conifer grouping.
 - First-person spawn point.
 
-Next work should add a proper snow/ice material and lighting baseline, then weather-driven snow and tree response. The calmer pocket and active blizzard need to become distinct regional weather volumes rather than hard-coded visual labels.
+The first wind-driven snowfall pass is now present. Next work should add authored snow/ice materials and accumulation, then regional storm transitions and tree response. The calmer pocket and active blizzard need to become distinct regional weather volumes rather than hard-coded visual labels.
 
 ## Simulation tiers
 
