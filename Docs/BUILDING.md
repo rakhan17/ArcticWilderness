@@ -10,7 +10,7 @@
 
 ## Current prototype
 
-The project now creates an initial Arctic Test Valley at runtime through `AArcticGameMode`. The generated greybox includes a 1 km² heightfield mesh, a frozen lake plane, combined low-poly conifer geometry, and a lightweight wind-driven snowfall field (420 camera-facing streaks in one procedural mesh). It is a technical layout prototype with a basic polar lighting/atmosphere baseline; no authored snow/ice materials, regional storm transitions, Niagara effects, menu, or packaged game is included yet.
+The project now creates an initial Arctic Test Valley at runtime through `AArcticGameMode`. The generated greybox includes a 1 km² heightfield mesh, a frozen lake plane, low-poly conifer geometry, a lightweight wind-driven snowfall field (420 camera-facing streaks in one procedural mesh), forest wind shelter, first-person wind response, and a procedural cold-breath prototype. It is a technical layout prototype with a basic polar lighting/atmosphere baseline; no authored snow/ice materials, regional storm transitions, Niagara effects, finished breath material, menu, or packaged game is included yet.
 
 ## Local editor build
 
