@@ -47,6 +47,8 @@ jobs:
               "Source/ArcticWilderness/Private/ArcticGameMode.cpp",
               "Source/ArcticWilderness/Public/ArcticTestValley.h",
               "Source/ArcticWilderness/Private/ArcticTestValley.cpp",
+              "Source/ArcticWilderness/Public/ArcticSnowfall.h",
+              "Source/ArcticWilderness/Private/ArcticSnowfall.cpp",
               "Source/ArcticWilderness/Public/ArcticWeatherSubsystem.h",
               "Source/ArcticWilderness/Private/ArcticWeatherSubsystem.cpp",
           ]
@@ -54,7 +56,7 @@ jobs:
           if missing:
               raise SystemExit("Missing required project files: " + ", ".join(missing))
 
-          print("Project metadata, plugins, and prototype source checks passed.")
+          snowfall = Path("Source/ArcticWilderness/Private/ArcticSnowfall.cpp").read_text()\n          assert "UpdateMeshSection_LinearColor" in snowfall\n          assert "GetWindDirection" in snowfall and "GetWindSpeed" in snowfall\n          print("Project metadata, plugins, snowfall integration, and prototype source checks passed.")
           PY
 
       - name: Check for accidental secrets
