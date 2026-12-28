@@ -12,6 +12,7 @@
 AArcticGameMode::AArcticGameMode()
 {
     DefaultPawnClass = AArcticPlayerCharacter::StaticClass();
+    AudioEnvironmentClass = AArcticAudioEnvironment::StaticClass();
 }
 
 void AArcticGameMode::StartPlay()
@@ -33,8 +34,11 @@ void AArcticGameMode::StartPlay()
             FRotator::ZeroRotator,
             SpawnParams);
 
+        const TSubclassOf<AArcticAudioEnvironment> AudioClass = AudioEnvironmentClass
+            ? AudioEnvironmentClass
+            : AArcticAudioEnvironment::StaticClass();
         World->SpawnActor<AArcticAudioEnvironment>(
-            AArcticAudioEnvironment::StaticClass(),
+            AudioClass,
             FVector::ZeroVector,
             FRotator::ZeroRotator,
             SpawnParams);
