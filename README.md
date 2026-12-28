@@ -4,17 +4,17 @@ A first-person Arctic wilderness nature simulator built with **Unreal Engine 5**
 
 The experience is about atmosphere, scale, weather, terrain, and physical interaction with snow and ice—not quests, combat, or survival meters.
 
-> **Project status:** early technical prototype. The repository now includes a runtime-generated Arctic Test Valley greybox (terrain, frozen lake, simple conifer geometry) and first-person C++ foundation. It is not yet a polished or packaged playable game.
+> **Project status:** early technical prototype. The repository now includes a runtime-generated Arctic Test Valley greybox (terrain, frozen lake, simple conifer geometry) first-person C++ foundation, and a lightweight wind-driven snowfall field. It is not yet a polished or packaged playable game.
 
 ## Current prototype
 
 - Runtime-generated 1 km² rolling terrain with two mountain forms and a lowland basin.
 - A frozen-lake surface and a simple ring of procedural conifers.
 - Automatic test-world and player-start spawning through the default GameMode.
-- First-person movement foundation and shared wind-state subsystem.
+- First-person movement foundation and shared wind-state subsystem.\n- 420 camera-facing snow streaks updated as a single procedural mesh and driven by the shared wind/gust state.
 - Unreal Procedural Mesh Component plugin enabled for the generated geometry.
 
-The environment is intentionally a **greybox**. Vertex colours and geometry are structural placeholders; authored snow/ice materials, collision refinement, regional weather effects, and environmental audio are future milestones. A basic polar sun, sky-atmosphere, skylight, and height-fog setup is included as a lighting baseline.
+The environment is intentionally a **greybox**. Vertex colours and geometry are structural placeholders; authored snow/ice materials, regional storm transitions, snow accumulation, collision refinement, and environmental audio are future milestones. A basic polar sun, sky-atmosphere, skylight, and height-fog setup is included as a lighting baseline.
 
 ## Experience pillars
 
@@ -28,7 +28,7 @@ The environment is intentionally a **greybox**. Vertex colours and geometry are 
 
 - Unreal Engine 5.6, C++ first with Blueprint extension points.
 - Native macOS rendering through Apple's Metal RHI.
-- Procedural Mesh Component for the initial generated test terrain.
+- Procedural Mesh Component for the initial generated terrain and lightweight snowfall mesh.
 - Planned: World Partition / PCG, Niagara GPU particles, material and render-target snow deformation.
 
 ## Repository layout
