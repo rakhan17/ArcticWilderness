@@ -44,7 +44,9 @@ jobs:
               "Source/ArcticWilderness/ArcticWilderness.cpp",
               "Source/ArcticWilderness/Public/ArcticPlayerCharacter.h",
               "Source/ArcticWilderness/Private/ArcticPlayerCharacter.cpp",
-              "Source/ArcticWilderness/Public/ArcticPauseWidget.h",\n              "Source/ArcticWilderness/Public/ArcticMainMenuWidget.h",\n              "Source/ArcticWilderness/Private/ArcticMainMenuWidget.cpp",
+              "Source/ArcticWilderness/Public/ArcticPauseWidget.h",
+              "Source/ArcticWilderness/Public/ArcticMainMenuWidget.h",
+              "Source/ArcticWilderness/Private/ArcticMainMenuWidget.cpp",
               "Source/ArcticWilderness/Private/ArcticPauseWidget.cpp",
               "Source/ArcticWilderness/Public/ArcticGameMode.h",
               "Source/ArcticWilderness/Private/ArcticGameMode.cpp",
@@ -156,7 +158,8 @@ jobs:
           assert "ConfigureZone(EArcticWeatherPreset::Blizzard" in game_mode
           assert "ConfigureZone(EArcticWeatherPreset::Clear" in game_mode
           assert "AudioEnvironmentClass" in game_mode_header
-          assert "World->SpawnActor<AArcticAudioEnvironment>(\n            AudioClass" in game_mode
+          assert "World->SpawnActor<AArcticAudioEnvironment>(
+            AudioClass" in game_mode
           assert "GetWeatherAtLocation" in snowfall and "LocalWeather.SnowfallIntensity" in snowfall
           assert "GetWeatherAtLocation" in character and "LocalWeather.AirTemperatureC" in character
           assert "GetWeatherAtLocation(Deposit.Center)" in valley
