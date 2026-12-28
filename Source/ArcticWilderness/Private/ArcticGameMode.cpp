@@ -3,6 +3,7 @@
 #include "ArcticPlayerCharacter.h"
 #include "ArcticTestValley.h"
 #include "ArcticSnowfall.h"
+#include "ArcticWeatherZone.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerStart.h"
@@ -30,6 +31,20 @@ void AArcticGameMode::StartPlay()
             FVector::ZeroVector,
             FRotator::ZeroRotator,
             SpawnParams);
+
+        if (AArcticWeatherZone* BlizzardZone = World->SpawnActor<AArcticWeatherZone>(
+            AArcticWeatherZone::StaticClass(), FVector(24500.0f, 26500.0f, 500.0f),
+            FRotator::ZeroRotator, SpawnParams))
+        {
+            BlizzardZone->ConfigureZone(EArcticWeatherPreset::Blizzard, 20);
+        }
+
+        if (AArcticWeatherZone* ClearPocket = World->SpawnActor<AArcticWeatherZone>(
+            AArcticWeatherZone::StaticClass(), FVector(-18000.0f, -12000.0f, 300.0f),
+            FRotator::ZeroRotator, SpawnParams))
+        {
+            ClearPocket->ConfigureZone(EArcticWeatherPreset::Clear, 10);
+        }
 
         bool bHasPlayerStart = false;
         for (TActorIterator<APlayerStart> It(World); It; ++It)
