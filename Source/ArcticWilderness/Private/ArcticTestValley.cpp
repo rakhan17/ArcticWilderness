@@ -488,6 +488,7 @@ void AArcticTestValley::Tick(const float DeltaSeconds)
     const APawn* PlayerPawn = World->GetFirstPlayerController()
         ? World->GetFirstPlayerController()->GetPawn()
         : nullptr;
+    UArcticWeatherSubsystem* Weather = World->GetSubsystem<UArcticWeatherSubsystem>();
     if (Weather)
     {
         Weather->AdvanceWeather(DeltaSeconds);
@@ -500,7 +501,6 @@ void AArcticTestValley::Tick(const float DeltaSeconds)
     float WindSpeed = 480.0f;
     float GustIntensity = 0.32f;
 
-    UArcticWeatherSubsystem* Weather = World->GetSubsystem<UArcticWeatherSubsystem>();
     if (Weather)
     {
         WindDirection = Weather->GetWindDirection().GetSafeNormal2D();
