@@ -66,6 +66,9 @@ jobs:
           valley = Path("Source/ArcticWilderness/Private/ArcticTestValley.cpp").read_text()
           valley_header = Path("Source/ArcticWilderness/Public/ArcticTestValley.h").read_text()
           assert "BuildSnowDrifts" in valley and "GetBaseWindSpeed" in valley
+          assert "UpdateSnowAccumulation" in valley and "RebuildSnowDriftMesh" in valley
+          assert "SnowfallIntensity" in valley and "TemperatureMelt" in valley
+          assert "SnowDeposits" in valley_header and "SnowAccumulationTimer" in valley_header
           assert "AArcticTestValley::Tick" in valley
           assert "GetBaseGustIntensity" in valley and "Tree->SetRelativeRotation" in valley
           assert "WindTrees" in valley
@@ -100,6 +103,8 @@ jobs:
           assert "RebuildBreathMesh" in character and "CreateMeshSection_LinearColor" in character
           assert "GetAirTemperatureC" in character and "GetWindSpeed()" in character
           assert "SetAirTemperatureC" in weather and "AirTemperatureC = -18.0f" in weather_header
+          assert "GetSnowfallIntensity" in weather_header and "SetSnowfallIntensity" in weather
+          assert "SnowfallIntensity = 0.35f" in weather_header
           assert "DefaultParticle.DefaultParticle" in character
           assert "UpdateGoggles(DeltaSeconds)" in character
           assert "RebuildGogglesMesh" in character and "CreateMeshSection_LinearColor" in character
@@ -111,7 +116,7 @@ jobs:
           assert "EstimatedIceThicknessCm" in valley and "GetAirTemperatureC" in valley
           assert "OnIceCrackGenerated" in valley and "IceCrackMesh" in valley_header
           assert "IceCrackCooldown" in valley_header and "IceStressAccumulator" in valley_header
-          print("Project metadata, weather, snowfall, snow drifts, wind-responsive vegetation, tree snow shedding, forest shelter, first-person wind response, cold breath, goggles frost/snow/condensation, dynamic lake cracks, improved footprints, and displaced-snow trail prototype source checks passed.")
+          print("Project metadata, weather-driven snow accumulation, snowfall, wind-shaped drifts, wind-responsive vegetation, tree snow shedding, forest shelter, first-person wind response, cold breath, goggles frost/snow/condensation, dynamic lake cracks, improved footprints, and displaced-snow trail prototype source checks passed.")
           PY
 
       - name: Check for accidental secrets
