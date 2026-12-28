@@ -83,7 +83,11 @@ jobs:
           character = Path("Source/ArcticWilderness/Private/ArcticPlayerCharacter.cpp").read_text()
           assert "CreateMeshSection_LinearColor" in footprints
           assert "SpawnActor<AArcticFootprint>" in character
-          print("Project metadata, snowfall, snow drifts, wind-responsive vegetation, tree snow shedding, forest shelter, and footprint prototype source checks passed.")
+          assert "UpdateWindResponse(DeltaSeconds)" in character
+          assert "GetWindSpeed()" in character and "GetGustIntensity()" in character
+          assert "WindSwayRotation" in character and "WindSwayLocation" in character
+          assert "RInterpTo" in character and "VInterpTo" in character
+          print("Project metadata, snowfall, snow drifts, wind-responsive vegetation, tree snow shedding, forest shelter, first-person wind response, and footprint prototype source checks passed.")
           PY
 
       - name: Check for accidental secrets
