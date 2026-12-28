@@ -11,7 +11,7 @@ Environmental systems share one authoritative weather state. Wind direction, spe
 | ArcticWorld | World streaming, biome layout, points of interest | World Partition, PCG |
 | WeatherSystem | Regional weather, storms, transitions | C++ state + data assets |
 | WindField | Direction, speed, gusts, turbulence | Shared subsystem and spatial field |
-| SnowSystem | Falling snow, drift, footprints, accumulation | Niagara GPU particles, materials, render targets, local deformation |
+| SnowSystem | Falling snow, drift, footprints, high-speed trails, accumulation | Niagara GPU particles, materials, render targets, local deformation |
 | IceSystem | Frozen lake surfaces, cracks, thickness cues | Material layers, procedural crack masks, audio events |
 | VegetationSystem | Tree sway and snow shedding | Wind-driven material/animation parameters |
 | AtmosphereSystem | Polar light, fog, aurora, sky | Sky Atmosphere, volumetric fog, Niagara |
@@ -21,7 +21,8 @@ Environmental systems share one authoritative weather state. Wind direction, spe
 
 ## Current implementation
 
-- `AArcticPlayerCharacter`: first-person camera, basic movement bindings, smoothed wind-driven camera lean/drift, a lightweight breath-puff mesh, and a goggles overlay with frost, rim snow, and condensation driven by ambient temperature, movement, and sheltered wind.
+- `AArcticPlayerCharacter`: first-person camera, basic movement bindings, smoothed wind-driven camera lean/drift, a lightweight breath-puff mesh, a goggles overlay with frost/rim snow/condensation, alternating walking footprints, and high-speed grounded snow-trail spawning.
+- `AArcticFootprint` and `AArcticSnowTrail`: non-colliding procedural imprints. Footprints form a compressed sole with a raised powder lip; faster movement forms a shallow trough with powder berms on either side. These are local visual meshes, not physical terrain displacement.
 - `UArcticWeatherSubsystem`: shared wind/shelter state plus ambient air temperature (default -18°C), exposed to Blueprint for regional weather control.
 - `AArcticGameMode`: selects the first-person pawn, creates the initial test environment, and provides a player start when the map has none.
 - `AArcticTestValley`: runtime-generated 1 km² terrain mesh, frozen lake plane, branching movement/stress-driven ice-crack meshes, a temperature-derived illustrative ice-thickness value, and low-poly conifer geometry. `OnIceCrackGenerated` is a Blueprint event hook for future creaking audio and surface feedback.
