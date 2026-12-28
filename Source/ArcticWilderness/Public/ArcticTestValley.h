@@ -5,6 +5,10 @@
 #include "ArcticTestValley.generated.h"
 
 class UProceduralMeshComponent;
+class UDirectionalLightComponent;
+class USkyLightComponent;
+class USkyAtmosphereComponent;
+class UExponentialHeightFogComponent;
 
 /**
  * Runtime-generated greybox environment for the first playable world milestone.
@@ -36,4 +40,16 @@ private:
 
     UPROPERTY(VisibleAnywhere, Category = "Arctic|World")
     TObjectPtr<UProceduralMeshComponent> ForestMesh;
+
+    UPROPERTY(VisibleAnywhere, Category = "Arctic|Atmosphere")
+    TObjectPtr<UDirectionalLightComponent> SunLight;
+
+    UPROPERTY(VisibleAnywhere, Category = "Arctic|Atmosphere")
+    TObjectPtr<USkyLightComponent> SkyLight;
+
+    UPROPERTY(VisibleAnywhere, Category = "Arctic|Atmosphere")
+    TObjectPtr<USkyAtmosphereComponent> SkyAtmosphere;
+
+    UPROPERTY(VisibleAnywhere, Category = "Arctic|Atmosphere")
+    TObjectPtr<UExponentialHeightFogComponent> HeightFog;
 };
