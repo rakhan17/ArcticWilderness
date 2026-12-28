@@ -12,7 +12,8 @@ public class ArcticWilderness : ModuleRules
             "CoreUObject",
             "Engine",
             "InputCore",
-            "EnhancedInput"
+            "EnhancedInput",
+            "ProceduralMeshComponent"
         });
 
         PrivateDependencyModuleNames.AddRange(new[]
