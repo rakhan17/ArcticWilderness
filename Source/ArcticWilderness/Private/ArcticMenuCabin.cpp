@@ -24,7 +24,8 @@ AArcticMenuCabin::AArcticMenuCabin()
         Part->SetRelativeLocation(Location);
         Part->SetRelativeScale3D(Scale);
         Part->SetRelativeRotation(Rotation);
-        Part->SetStaticMesh(Mesh);\n        Part->SetMobility(EComponentMobility::Movable);
+        Part->SetStaticMesh(Mesh);
+        Part->SetMobility(EComponentMobility::Movable);
         Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Part->SetCastShadow(true);
         return Part;
@@ -43,14 +44,16 @@ AArcticMenuCabin::AArcticMenuCabin()
     AddPart(TEXT("Chimney"), CylinderMesh.Object, FVector(-260, 310, 650), FVector(0.48f, 0.48f, 1.25f));
 
     WindowLightA = CreateDefaultSubobject<UPointLightComponent>(TEXT("WarmWindowLightA"));
-    WindowLightA->SetupAttachment(SceneRoot);\n    WindowLightA->SetMobility(EComponentMobility::Movable);
+    WindowLightA->SetupAttachment(SceneRoot);
+    WindowLightA->SetMobility(EComponentMobility::Movable);
     WindowLightA->SetRelativeLocation(FVector(720, -245, 330));
     WindowLightA->SetIntensity(1800.0f);
     WindowLightA->SetAttenuationRadius(1800.0f);
     WindowLightA->SetLightColor(FLinearColor(1.0f, 0.55f, 0.22f));
 
     WindowLightB = CreateDefaultSubobject<UPointLightComponent>(TEXT("WarmWindowLightB"));
-    WindowLightB->SetupAttachment(SceneRoot);\n    WindowLightB->SetMobility(EComponentMobility::Movable);
+    WindowLightB->SetupAttachment(SceneRoot);
+    WindowLightB->SetMobility(EComponentMobility::Movable);
     WindowLightB->SetRelativeLocation(FVector(720, 245, 330));
     WindowLightB->SetIntensity(1800.0f);
     WindowLightB->SetAttenuationRadius(1800.0f);
@@ -68,7 +71,8 @@ AArcticMenuCabin::AArcticMenuCabin()
         Part->SetRelativeLocation(Location);
         Part->SetRelativeScale3D(Scale);
         Part->SetRelativeRotation(Rotation);
-        Part->SetStaticMesh(CubeMesh.Object);\n        Part->SetMobility(EComponentMobility::Movable);
+        Part->SetStaticMesh(CubeMesh.Object);
+        Part->SetMobility(EComponentMobility::Movable);
         Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     };
     AddChairPart(TEXT("ChairSeat"), FVector(0, 0, 0), FVector(1.0f, 1.25f, 0.12f));
