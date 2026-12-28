@@ -35,6 +35,12 @@ public:
     UFUNCTION(BlueprintPure, Category = "Arctic|Weather")
     float GetAirTemperatureC() const { return AirTemperatureC; }
 
+    UFUNCTION(BlueprintPure, Category = "Arctic|Weather")
+    float GetSnowfallIntensity() const { return SnowfallIntensity; }
+
+    UFUNCTION(BlueprintCallable, Category = "Arctic|Weather")
+    void SetSnowfallIntensity(float Intensity);
+
     UFUNCTION(BlueprintCallable, Category = "Arctic|Weather")
     void SetAirTemperatureC(float TemperatureC);
 
@@ -59,4 +65,7 @@ protected:
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Arctic|Weather", meta = (ClampMin = "-80.0", ClampMax = "20.0"))
     float AirTemperatureC = -18.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Arctic|Weather", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+    float SnowfallIntensity = 0.35f;
 };
