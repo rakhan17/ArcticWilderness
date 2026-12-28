@@ -6,6 +6,7 @@
 
 class UVerticalBox;
 class UButton;
+class USlider;
 
 /** Lightweight native pause overlay; no authored UMG asset is required. */
 UCLASS()
@@ -40,6 +41,24 @@ private:
     UFUNCTION()
     void OnCancelExitClicked();
 
+    UFUNCTION()
+    void OnSensitivityChanged(float Value);
+
+    UFUNCTION()
+    void OnFOVChanged(float Value);
+
+    UFUNCTION()
+    void OnGraphicsQualityChanged(float Value);
+
     UPROPERTY()
     TObjectPtr<UVerticalBox> MenuItems;
+
+    UPROPERTY()
+    TObjectPtr<USlider> SensitivitySlider;
+
+    UPROPERTY()
+    TObjectPtr<USlider> FOVSlider;
+
+    UPROPERTY()
+    TObjectPtr<USlider> GraphicsQualitySlider;
 };
