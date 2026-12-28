@@ -30,7 +30,8 @@ jobs:
           assert project["FileVersion"] == 3
           assert project["EngineAssociation"] == "5.6"
           assert any(module["Name"] == "ArcticWilderness" for module in project["Modules"])
-          assert any(plugin["Name"] == "EnhancedInput" and plugin["Enabled"] for plugin in project.get("Plugins", []))
+          enabled_plugins = {plugin["Name"] for plugin in project.get("Plugins", []) if plugin["Enabled"]}
+          assert {"EnhancedInput", "ProceduralMeshComponent"}.issubset(enabled_plugins)
 
           required = [
               "README.md",
@@ -44,6 +45,8 @@ jobs:
               "Source/ArcticWilderness/Private/ArcticPlayerCharacter.cpp",
               "Source/ArcticWilderness/Public/ArcticGameMode.h",
               "Source/ArcticWilderness/Private/ArcticGameMode.cpp",
+              "Source/ArcticWilderness/Public/ArcticTestValley.h",
+              "Source/ArcticWilderness/Private/ArcticTestValley.cpp",
               "Source/ArcticWilderness/Public/ArcticWeatherSubsystem.h",
               "Source/ArcticWilderness/Private/ArcticWeatherSubsystem.cpp",
           ]
@@ -51,7 +54,7 @@ jobs:
           if missing:
               raise SystemExit("Missing required project files: " + ", ".join(missing))
 
-          print("Project metadata and scaffold checks passed.")
+          print("Project metadata, plugins, and prototype source checks passed.")
           PY
 
       - name: Check for accidental secrets
