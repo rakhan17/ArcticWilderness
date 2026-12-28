@@ -115,6 +115,12 @@ jobs:
           assert all(label in pause_widget for label in ["CONTINUE", "SETTINGS", "OUT", "CONFIRM OUT", "CANCEL"])
           assert "OnContinueClicked" in pause_widget and "OnSettingsClicked" in pause_widget
           assert "OnConfirmExitClicked" in pause_widget and "QuitGame" in pause_widget
+          assert "OnSensitivityChanged" in pause_widget and "OnFOVChanged" in pause_widget
+          assert "OnGraphicsQualityChanged" in pause_widget and "SetOverallScalabilityLevel" in pause_widget
+          assert "SetMouseSensitivity" in character and "SetCameraFieldOfView" in character
+          assert "MouseSensitivity" in character and "CameraFieldOfView" in character
+          assert "MouseSensitivity" in Path("Source/ArcticWilderness/Public/ArcticPlayerCharacter.h").read_text()
+          assert "UCLASS(config=Game)" in Path("Source/ArcticWilderness/Public/ArcticPlayerCharacter.h").read_text()
           build_rules = Path("Source/ArcticWilderness/ArcticWilderness.Build.cs").read_text()
           assert '"UMG"' in build_rules
           input_config = Path("Config/DefaultInput.ini").read_text()
