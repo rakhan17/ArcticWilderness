@@ -103,6 +103,9 @@ jobs:
           assert "UpdateWindResponse(DeltaSeconds)" in character
           assert "LocalWeather.WindSpeed" in character and "LocalWeather.GustIntensity" in character
           assert "WindSwayRotation" in character and "WindSwayLocation" in character
+          assert "USpringArmComponent" in character and "CameraBoom->bUsePawnControlRotation = true" in character
+          assert "FirstPersonCamera->bUsePawnControlRotation = false" in character
+          assert "FirstPersonCamera->SetRelativeRotation(WindSwayRotation)" in character
           assert "RInterpTo" in character and "VInterpTo" in character
           assert "UpdateBreath(DeltaSeconds)" in character
           assert "RebuildBreathMesh" in character and "CreateMeshSection_LinearColor" in character
