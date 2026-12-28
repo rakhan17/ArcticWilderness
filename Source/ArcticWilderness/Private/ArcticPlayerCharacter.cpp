@@ -139,9 +139,10 @@ void AArcticPlayerCharacter::UpdateWindResponse(const float DeltaSeconds)
         return;
     }
 
-    const float WindSpeed = Weather->GetWindSpeed();
-    const float GustIntensity = Weather->GetGustIntensity();
-    const FVector WorldWind = Weather->GetWindDirection().GetSafeNormal2D();
+    const FArcticWeatherSample LocalWeather = Weather->GetWeatherAtLocation(FirstPersonCamera->GetComponentLocation());
+    const float WindSpeed = LocalWeather.WindSpeed;
+    const float GustIntensity = LocalWeather.GustIntensity;
+    const FVector WorldWind = LocalWeather.WindDirection.GetSafeNormal2D();
     const FVector LocalWind = GetActorTransform().InverseTransformVectorNoScale(WorldWind).GetSafeNormal2D();
 
     // Wind response is intentionally subtle: shelter reduces it through the shared
@@ -182,7 +183,8 @@ void AArcticPlayerCharacter::UpdateBreath(const float DeltaSeconds)
     }
 
     // Cold air makes exhaled moisture visible. Warm conditions smoothly suppress it.
-    const float TemperatureC = Weather->GetAirTemperatureC();
+    const FArcticWeatherSample LocalWeather = Weather->GetWeatherAtLocation(FirstPersonCamera->GetComponentLocation());
+    const float TemperatureC = LocalWeather.AirTemperatureC;
     const float ColdFactor = FMath::Clamp((5.0f - TemperatureC) / 30.0f, 0.0f, 1.0f);
 
     if (ColdFactor > 0.05f)
@@ -208,10 +210,10 @@ void AArcticPlayerCharacter::UpdateBreath(const float DeltaSeconds)
         BreathAccumulator = 0.0f;
     }
 
-    const FVector WorldWind = Weather->GetWindDirection().GetSafeNormal2D();
+    const FVector WorldWind = LocalWeather.WindDirection.GetSafeNormal2D();
     const FVector CameraWind = FirstPersonCamera->GetComponentTransform()
         .InverseTransformVectorNoScale(WorldWind).GetSafeNormal();
-    const float WindDrift = FMath::Clamp(Weather->GetWindSpeed() / 700.0f, 0.0f, 1.0f);
+    const float WindDrift = FMath::Clamp(LocalWeather.WindSpeed / 700.0f, 0.0f, 1.0f);
 
     for (FArcticBreathPuff& Puff : BreathPuffs)
     {
@@ -320,9 +322,11 @@ void AArcticPlayerCharacter::UpdateGoggles(const float DeltaSeconds)
         return;
     }
 
-    const float TemperatureC = Weather->GetAirTemperatureC();
+    const FArcticWeatherSample LocalWeather = Weather->GetWeatherAtLocation(
+        FirstPersonCamera ? FirstPersonCamera->GetComponentLocation() : GetActorLocation());
+    const float TemperatureC = LocalWeather.AirTemperatureC;
     const float ColdFactor = FMath::Clamp((4.0f - TemperatureC) / 28.0f, 0.0f, 1.0f);
-    const float WindSpeed = Weather->GetWindSpeed();
+    const float WindSpeed = LocalWeather.WindSpeed;
     const float WindFactor = FMath::Clamp(WindSpeed / 850.0f, 0.0f, 1.0f);
     const float MovementFactor = FMath::Clamp(GetVelocity().Size2D() / 360.0f, 0.0f, 1.0f);
 
