@@ -6,6 +6,16 @@ The experience is about atmosphere, scale, weather, terrain, and physical intera
 
 > **Project status:** early technical prototype. The repository now includes a runtime-generated Arctic Test Valley greybox (terrain, frozen lake, simple conifer geometry) first-person C++ foundation, a lightweight wind-driven snowfall field, and wind-responsive vegetation. It is not yet a polished or packaged playable game.
 
+## Download
+
+<p align="center">
+  <a href="https://github.com/rakhan17/ArcticWilderness/releases/latest"><img src="https://img.shields.io/badge/Download-macOS%20Build-202020?style=for-the-badge&logo=apple&logoColor=white" alt="Download macOS build from Releases"></a>
+  <a href="https://github.com/rakhan17/ArcticWilderness/archive/refs/heads/main.zip"><img src="https://img.shields.io/badge/Download-Source%20Code-555555?style=for-the-badge&logo=github&logoColor=white" alt="Download source code ZIP"></a>
+</p>
+
+**Important:** No playable macOS build has been published yet. The macOS Releases link is the official destination for the first test build; it will show an empty release page until a package has been compiled and uploaded. The source ZIP contains project code, not a ready-to-run game, and requires Unreal Engine 5.6 plus Xcode. We will not label source code as a playable download.
+
+
 ## Current prototype
 
 - Runtime-generated 1 km² rolling terrain with two mountain forms and a lowland basin.
