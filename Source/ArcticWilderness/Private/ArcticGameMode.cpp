@@ -2,6 +2,7 @@
 
 #include "ArcticPlayerCharacter.h"
 #include "ArcticTestValley.h"
+#include "ArcticSnowfall.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerStart.h"
@@ -20,6 +21,12 @@ void AArcticGameMode::StartPlay()
 
         World->SpawnActor<AArcticTestValley>(
             AArcticTestValley::StaticClass(),
+            FVector::ZeroVector,
+            FRotator::ZeroRotator,
+            SpawnParams);
+
+        World->SpawnActor<AArcticSnowfall>(
+            AArcticSnowfall::StaticClass(),
             FVector::ZeroVector,
             FRotator::ZeroRotator,
             SpawnParams);
