@@ -32,7 +32,7 @@ AArcticMenuCabin::AArcticMenuCabin()
 
     // Main timber volume and steep snow-loaded roof.
     AddPart(TEXT("CabinBody"), CubeMesh.Object, FVector(0, 0, 250), FVector(6.0f, 5.0f, 2.5f));
-    AddPart(TEXT("RoofLeft"), CubeMesh.Object, FVector(-300, 0, 510), FVector(3.7f, 5.8f, 0.22f), FRotator(0, -25, 0));
+    AddPart(TEXT("RoofLeft"), CubeMesh.Object, FVector(-300, 0, 510), FVector(3.7f, 5.8f, 0.22f), FRotator(-25, 0, 0));
     AddPart(TEXT("RoofRight"), CubeMesh.Object, FVector(300, 0, 510), FVector(3.7f, 5.8f, 0.22f), FRotator(25, 0, 0));
     AddPart(TEXT("SnowRoofCap"), CubeMesh.Object, FVector(0, 0, 570), FVector(0.24f, 5.9f, 0.18f));
 
@@ -102,8 +102,6 @@ AArcticMenuCabin::AArcticMenuCabin()
         SmokePuffs.Add(Puff);
     }
 
-    SetActorLocation(FVector(1450.0f, 1015.0f, 120.0f));
-    SetActorRotation(FRotator(0.0f, 215.0f, 0.0f));
 }
 
 void AArcticMenuCabin::Tick(const float DeltaSeconds)
