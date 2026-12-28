@@ -1,4 +1,5 @@
 #include "ArcticTestValley.h"
+#include "ArcticWeatherSubsystem.h"
 
 #include "ProceduralMeshComponent.h"
 #include "Components/DirectionalLightComponent.h"
@@ -109,6 +110,11 @@ AArcticTestValley::AArcticTestValley()
     ForestMesh = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("PineForest"));
     ForestMesh->SetupAttachment(TerrainMesh);
 
+    SnowDriftMesh = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("WindFormedSnowDrifts"));
+    SnowDriftMesh->SetupAttachment(TerrainMesh);
+    SnowDriftMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    SnowDriftMesh->SetCastShadow(false);
+
     SunLight = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("PolarSun"));
     SunLight->SetupAttachment(TerrainMesh);
     SunLight->SetMobility(EComponentMobility::Movable);
@@ -138,6 +144,7 @@ void AArcticTestValley::BeginPlay()
     BuildTerrain();
     BuildFrozenLake();
     BuildPineForest();
+    BuildSnowDrifts();
     SkyLight->RecaptureSky();
 }
 
@@ -289,4 +296,79 @@ void AArcticTestValley::BuildPineForest()
 
     ForestMesh->CreateMeshSection_LinearColor(0, Vertices, Triangles, Normals, UVs, Colors, {}, false);
     ForestMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+void AArcticTestValley::BuildSnowDrifts()
+{
+    using namespace ArcticValley;
+    TArray<FVector> Vertices;
+    TArray<int32> Triangles;
+    TArray<FVector> Normals;
+    TArray<FVector2D> UVs;
+    TArray<FLinearColor> Colors;
+
+    FVector WindDirection(1.0f, 0.22f, 0.0f);
+    float WindSpeed = 480.0f;
+    if (const UWorld* World = GetWorld())
+    {
+        if (const UArcticWeatherSubsystem* Weather = World->GetSubsystem<UArcticWeatherSubsystem>())
+        {
+            WindDirection = Weather->GetWindDirection().GetSafeNormal2D();
+            WindSpeed = Weather->GetWindSpeed();
+        }
+    }
+    if (WindDirection.IsNearlyZero()) WindDirection = FVector(1.0f, 0.0f, 0.0f);
+    const FVector CrossWind(-WindDirection.Y, WindDirection.X, 0.0f);
+    constexpr int32 Grid = 8;
+    constexpr int32 Drifts = 34;
+
+    for (int32 DriftIndex = 0; DriftIndex < Drifts; ++DriftIndex)
+    {
+        const float Angle = DriftIndex * 2.39996323f + 0.35f;
+        const float Radius = 9000.0f + (DriftIndex % 7) * 5100.0f;
+        const float CenterX = -9000.0f + FMath::Cos(Angle) * Radius;
+        const float CenterY = 6500.0f + FMath::Sin(Angle) * Radius;
+        if (FMath::Abs(CenterX + 11500.0f) < 13500.0f && FMath::Abs(CenterY + 13500.0f) < 13500.0f)
+            continue;
+
+        const float DriftLength = 420.0f + (DriftIndex % 5) * 115.0f;
+        const float DriftWidth = DriftLength * 0.58f;
+        const float Accumulation = 22.0f + FMath::Clamp(WindSpeed / 18.0f, 0.0f, 42.0f);
+        const int32 BaseIndex = Vertices.Num();
+
+        for (int32 Y = 0; Y <= Grid; ++Y)
+        {
+            for (int32 X = 0; X <= Grid; ++X)
+            {
+                const float U = (static_cast<float>(X) / Grid) * 2.0f - 1.0f;
+                const float V = (static_cast<float>(Y) / Grid) * 2.0f - 1.0f;
+                const FVector Offset = WindDirection * (U * DriftLength) + CrossWind * (V * DriftWidth);
+                const float Ellipse = U * U + V * V;
+                const float Mound = Accumulation * FMath::Exp(-Ellipse * 2.35f);
+                const float Tail = FMath::Max(0.0f, U) * Accumulation * 0.10f;
+                const float LocalX = CenterX + Offset.X;
+                const float LocalY = CenterY + Offset.Y;
+                Vertices.Add(FVector(LocalX, LocalY, SampleHeight(LocalX, LocalY) + Mound + Tail + 2.0f));
+                Normals.Add(FVector::UpVector);
+                UVs.Add(FVector2D(static_cast<float>(X) / Grid, static_cast<float>(Y) / Grid));
+                const float Blend = FMath::Clamp(1.0f - Ellipse * 0.22f, 0.0f, 1.0f);
+                Colors.Add(FLinearColor::LerpUsingHSV(FLinearColor(0.66f, 0.76f, 0.81f, 1.0f),
+                    FLinearColor(0.91f, 0.95f, 0.98f, 1.0f), Blend));
+            }
+        }
+        for (int32 Y = 0; Y < Grid; ++Y)
+        {
+            for (int32 X = 0; X < Grid; ++X)
+            {
+                const int32 A = BaseIndex + Y * (Grid + 1) + X;
+                const int32 B = A + 1;
+                const int32 C = A + Grid + 1;
+                const int32 D = C + 1;
+                Triangles.Add(A); Triangles.Add(B); Triangles.Add(C);
+                Triangles.Add(B); Triangles.Add(D); Triangles.Add(C);
+            }
+        }
+    }
+    SnowDriftMesh->CreateMeshSection_LinearColor(0, Vertices, Triangles, Normals, UVs, Colors, {}, false);
+}
+
 }
