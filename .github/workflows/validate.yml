@@ -61,11 +61,13 @@ jobs:
           snowfall = Path("Source/ArcticWilderness/Private/ArcticSnowfall.cpp").read_text()
           assert "UpdateMeshSection_LinearColor" in snowfall
           assert "GetWindDirection" in snowfall and "GetWindSpeed" in snowfall
+          valley = Path("Source/ArcticWilderness/Private/ArcticTestValley.cpp").read_text()
+          assert "BuildSnowDrifts" in valley and "GetWindSpeed" in valley
           footprints = Path("Source/ArcticWilderness/Private/ArcticFootprint.cpp").read_text()
           character = Path("Source/ArcticWilderness/Private/ArcticPlayerCharacter.cpp").read_text()
           assert "CreateMeshSection_LinearColor" in footprints
           assert "SpawnActor<AArcticFootprint>" in character
-          print("Project metadata, snowfall, and footprint prototype source checks passed.")
+          print("Project metadata, snowfall, snow drifts, and footprint prototype source checks passed.")
           PY
 
       - name: Check for accidental secrets
