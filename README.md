@@ -100,3 +100,8 @@ The source-code license and the rights to game content are intentionally separat
 ### Startup menu status
 
 The project now includes a native C++ startup overlay with **EXPLORE**, **SETTINGS**, and **CREDITS**. Explore enters the live procedural test valley; Settings currently exposes mouse sensitivity, field of view, and overall graphics quality. The cinematic cabin menu environment is still planned work, not included in the current source prototype.
+
+
+### Cabin menu backdrop
+
+A lightweight runtime cabin set is now spawned near the initial camera view. It includes primitive cabin/roof/window geometry, warm window lights, a rocking-chair animation, simple chimney smoke volumes, and gently swaying tree silhouettes. This is still a greybox backdrop; final art, translucent particle smoke, authored materials, and a cinematic camera sequence are not included yet.
