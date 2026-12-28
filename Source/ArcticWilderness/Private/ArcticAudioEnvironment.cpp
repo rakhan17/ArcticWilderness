@@ -4,6 +4,7 @@
 #include "Components/AudioComponent.h"
 #include "Components/SceneComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "GameFramework/Pawn.h"
 #include "Sound/SoundBase.h"
 
 AArcticAudioEnvironment::AArcticAudioEnvironment()
@@ -52,24 +53,24 @@ void AArcticAudioEnvironment::StartLoop(UAudioComponent* Component, USoundBase* 
 
     Component->SetSound(Sound);
     Component->SetVolumeMultiplier(0.0f);
-    Component->FadeIn(1.8f, 0.0f);
+    Component->Play(0.0f);
 }
 
 void AArcticAudioEnvironment::UpdateLoop(
     UAudioComponent* Component,
     const float TargetVolume,
-    const float DeltaSeconds)
+    const float DeltaSeconds,
+    float& CurrentVolume)
 {
-    if (!Component || !Component->Sound)
+    if (!Component || !Component->GetSound())
     {
         return;
     }
 
-    const float CurrentVolume = Component->GetVolumeMultiplier();
-    const float NewVolume = FMath::FInterpTo(
+    CurrentVolume = FMath::FInterpTo(
         CurrentVolume, FMath::Clamp(TargetVolume, 0.0f, 1.0f),
         DeltaSeconds, 1.8f);
-    Component->SetVolumeMultiplier(NewVolume);
+    Component->SetVolumeMultiplier(CurrentVolume);
 }
 
 void AArcticAudioEnvironment::Tick(const float DeltaSeconds)
@@ -114,10 +115,10 @@ void AArcticAudioEnvironment::Tick(const float DeltaSeconds)
     const float LakeBlend = 1.0f - FMath::SmoothStep(
         FrozenLakeAudioRadius * 0.72f, FrozenLakeAudioRadius, LakeDistance);
 
-    UpdateLoop(OpenWindLoop, OpenWindVolume, DeltaSeconds);
-    UpdateLoop(ForestWindLoop, ForestWindVolume, DeltaSeconds);
-    UpdateLoop(SnowfallAmbienceLoop, SnowfallVolume, DeltaSeconds);
-    UpdateLoop(FrozenLakeAmbienceLoop, LakeBlend * 0.32f, DeltaSeconds);
+    UpdateLoop(OpenWindLoop, OpenWindVolume, DeltaSeconds, OpenWindCurrentVolume);
+    UpdateLoop(ForestWindLoop, ForestWindVolume, DeltaSeconds, ForestWindCurrentVolume);
+    UpdateLoop(SnowfallAmbienceLoop, SnowfallVolume, DeltaSeconds, SnowfallCurrentVolume);
+    UpdateLoop(FrozenLakeAmbienceLoop, LakeBlend * 0.32f, DeltaSeconds, FrozenLakeCurrentVolume);
 }
 
 void AArcticAudioEnvironment::PlaySnowFootstep(
