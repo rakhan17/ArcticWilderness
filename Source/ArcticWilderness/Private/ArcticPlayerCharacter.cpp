@@ -12,12 +12,15 @@
 #include "Components/InputComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerInput.h"
 #include "Engine/World.h"
 #include "Engine/EngineTypes.h"
 
 AArcticPlayerCharacter::AArcticPlayerCharacter()
 {
     PrimaryActorTick.bCanEverTick = true;
+    PrimaryActorTick.bTickEvenWhenPaused = true;
 
     bUseControllerRotationPitch = true;
     bUseControllerRotationYaw = true;
@@ -80,6 +83,11 @@ void AArcticPlayerCharacter::BeginPlay()
 void AArcticPlayerCharacter::Tick(const float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    UpdatePauseCamera(DeltaSeconds);
+    if (bPauseRequested || bPauseTransitionActive)
+    {
+        return;
+    }
     UpdateWindResponse(DeltaSeconds);
     UpdateBreath(DeltaSeconds);
     UpdateGoggles(DeltaSeconds);
@@ -498,6 +506,61 @@ void AArcticPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerIn
     PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &AArcticPlayerCharacter::LookUp);
     PlayerInputComponent->BindAction(TEXT("Jump"), IE_Pressed, this, &ACharacter::Jump);
     PlayerInputComponent->BindAction(TEXT("Jump"), IE_Released, this, &ACharacter::StopJumping);
+    FInputActionBinding& PauseBinding = PlayerInputComponent->BindAction(
+        TEXT("Pause"), IE_Pressed, this, &AArcticPlayerCharacter::TogglePause);
+    PauseBinding.bExecuteWhenPaused = true;
+}
+
+void AArcticPlayerCharacter::TogglePause()
+{
+    if (!CameraBoom || !GetWorld())
+    {
+        return;
+    }
+
+    APlayerController* PlayerController = Cast<APlayerController>(GetController());
+    if (!PlayerController)
+    {
+        return;
+    }
+
+    bPauseRequested = !bPauseRequested;
+    bPauseTransitionActive = true;
+    PlayerController->SetIgnoreMoveInput(bPauseRequested);
+    PlayerController->SetIgnoreLookInput(bPauseRequested);
+
+    if (bPauseRequested)
+    {
+        GetWorld()->GetTimerManager().SetTimerForNextTick([this]()
+        {
+            if (GetWorld())
+            {
+                UGameplayStatics::SetGamePaused(GetWorld(), true);
+            }
+        });
+    }
+    else
+    {
+        UGameplayStatics::SetGamePaused(GetWorld(), false);
+    }
+}
+
+void AArcticPlayerCharacter::UpdatePauseCamera(const float DeltaSeconds)
+{
+    if (!CameraBoom || !bPauseTransitionActive)
+    {
+        return;
+    }
+
+    const float TargetLength = bPauseRequested ? 260.0f : 0.0f;
+    CameraBoom->TargetArmLength = FMath::FInterpTo(
+        CameraBoom->TargetArmLength, TargetLength, DeltaSeconds, 3.2f);
+
+    if (FMath::IsNearlyEqual(CameraBoom->TargetArmLength, TargetLength, 1.0f))
+    {
+        CameraBoom->TargetArmLength = TargetLength;
+        bPauseTransitionActive = false;
+    }
 }
 
 void AArcticPlayerCharacter::MoveForward(const float Value)
