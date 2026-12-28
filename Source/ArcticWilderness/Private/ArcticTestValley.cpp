@@ -530,7 +530,7 @@ void AArcticTestValley::BuildSnowDrifts()
         if (const UArcticWeatherSubsystem* Weather = World->GetSubsystem<UArcticWeatherSubsystem>())
         {
             WindDirection = Weather->GetWindDirection().GetSafeNormal2D();
-            WindSpeed = Weather->GetWindSpeed();
+            WindSpeed = Weather->GetBaseWindSpeed();
         }
     }
     if (WindDirection.IsNearlyZero()) WindDirection = FVector(1.0f, 0.0f, 0.0f);
