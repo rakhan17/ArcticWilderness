@@ -551,6 +551,9 @@ void AArcticTestValley::Tick(const float DeltaSeconds)
     const float WindStrength = FMath::Clamp(WindSpeed / 900.0f, 0.0f, 1.6f);
     const float Gust = FMath::Clamp(GustIntensity, 0.0f, 1.0f);
     UpdateFallingTreeSnow(DeltaSeconds, WindDirection, WindSpeed, Gust);
+    const float SnowfallIntensity = Weather ? Weather->GetSnowfallIntensity() : 0.35f;
+    const float AirTemperatureC = Weather ? Weather->GetAirTemperatureC() : -18.0f;
+    UpdateSnowAccumulation(DeltaSeconds, WindDirection, WindSpeed, Gust, SnowfallIntensity, AirTemperatureC);
 
     for (int32 Index = 0; Index < WindTrees.Num(); ++Index)
     {
@@ -673,11 +676,13 @@ void AArcticTestValley::UpdateFallingTreeSnow(
 void AArcticTestValley::BuildSnowDrifts()
 {
     using namespace ArcticValley;
-    TArray<FVector> Vertices;
-    TArray<int32> Triangles;
-    TArray<FVector> Normals;
-    TArray<FVector2D> UVs;
-    TArray<FLinearColor> Colors;
+
+    SnowDeposits.Reset();
+    SnowDriftVertices.Reset();
+    SnowDriftTriangles.Reset();
+    SnowDriftNormals.Reset();
+    SnowDriftUVs.Reset();
+    SnowDriftColors.Reset();
 
     FVector WindDirection(1.0f, 0.22f, 0.0f);
     float WindSpeed = 480.0f;
@@ -690,10 +695,9 @@ void AArcticTestValley::BuildSnowDrifts()
         }
     }
     if (WindDirection.IsNearlyZero()) WindDirection = FVector(1.0f, 0.0f, 0.0f);
-    const FVector CrossWind(-WindDirection.Y, WindDirection.X, 0.0f);
+
     constexpr int32 Grid = 8;
     constexpr int32 Drifts = 34;
-
     for (int32 DriftIndex = 0; DriftIndex < Drifts; ++DriftIndex)
     {
         const float Angle = DriftIndex * 2.39996323f + 0.35f;
@@ -701,33 +705,68 @@ void AArcticTestValley::BuildSnowDrifts()
         const float CenterX = -9000.0f + FMath::Cos(Angle) * Radius;
         const float CenterY = 6500.0f + FMath::Sin(Angle) * Radius;
         if (FMath::Abs(CenterX + 11500.0f) < 13500.0f && FMath::Abs(CenterY + 13500.0f) < 13500.0f)
+        {
             continue;
+        }
 
-        const float DriftLength = 420.0f + (DriftIndex % 5) * 115.0f;
-        const float DriftWidth = DriftLength * 0.58f;
-        const float Accumulation = 22.0f + FMath::Clamp(WindSpeed / 18.0f, 0.0f, 42.0f);
-        const int32 BaseIndex = Vertices.Num();
+        FArcticSnowDeposit Deposit;
+        Deposit.Center = FVector(CenterX, CenterY, 0.0f);
+        Deposit.WindDirection = WindDirection;
+        Deposit.CrossWind = FVector(-WindDirection.Y, WindDirection.X, 0.0f);
+        Deposit.Length = 420.0f + (DriftIndex % 5) * 115.0f;
+        Deposit.Width = Deposit.Length * 0.58f;
+        Deposit.DepthCm = 18.0f + FMath::Clamp(WindSpeed / 30.0f, 0.0f, 18.0f);
 
+        // Nearby trees shelter deposits from scouring gusts and encourage deeper settling.
+        float NearbyCover = 0.0f;
+        for (const UProceduralMeshComponent* Tree : WindTrees)
+        {
+            if (!IsValid(Tree)) continue;
+            const float Distance = FVector::Dist2D(Tree->GetRelativeLocation(), Deposit.Center);
+            if (Distance < 2200.0f)
+            {
+                NearbyCover += 1.0f - Distance / 2200.0f;
+            }
+        }
+        Deposit.Shelter = FMath::Clamp(NearbyCover / 3.0f, 0.0f, 1.0f);
+        SnowDeposits.Add(Deposit);
+    }
+
+    const int32 VerticesPerPatch = (Grid + 1) * (Grid + 1);
+    const int32 IndicesPerPatch = Grid * Grid * 6;
+    SnowDriftVertices.Reserve(SnowDeposits.Num() * VerticesPerPatch);
+    SnowDriftNormals.Reserve(SnowDeposits.Num() * VerticesPerPatch);
+    SnowDriftUVs.Reserve(SnowDeposits.Num() * VerticesPerPatch);
+    SnowDriftColors.Reserve(SnowDeposits.Num() * VerticesPerPatch);
+    SnowDriftTriangles.Reserve(SnowDeposits.Num() * IndicesPerPatch);
+
+    for (int32 DriftIndex = 0; DriftIndex < SnowDeposits.Num(); ++DriftIndex)
+    {
+        const FArcticSnowDeposit& Deposit = SnowDeposits[DriftIndex];
+        const int32 BaseIndex = SnowDriftVertices.Num();
         for (int32 Y = 0; Y <= Grid; ++Y)
         {
             for (int32 X = 0; X <= Grid; ++X)
             {
-                const float U = (static_cast<float>(X) / Grid) * 2.0f - 1.0f;
-                const float V = (static_cast<float>(Y) / Grid) * 2.0f - 1.0f;
-                const FVector Offset = WindDirection * (U * DriftLength) + CrossWind * (V * DriftWidth);
+                const float U = static_cast<float>(X) / Grid * 2.0f - 1.0f;
+                const float V = static_cast<float>(Y) / Grid * 2.0f - 1.0f;
+                const FVector Offset = Deposit.WindDirection * (U * Deposit.Length)
+                    + Deposit.CrossWind * (V * Deposit.Width);
                 const float Ellipse = U * U + V * V;
-                const float Mound = Accumulation * FMath::Exp(-Ellipse * 2.35f);
-                const float Tail = FMath::Max(0.0f, U) * Accumulation * 0.10f;
-                const float LocalX = CenterX + Offset.X;
-                const float LocalY = CenterY + Offset.Y;
-                Vertices.Add(FVector(LocalX, LocalY, SampleHeight(LocalX, LocalY) + Mound + Tail + 2.0f));
-                Normals.Add(FVector::UpVector);
-                UVs.Add(FVector2D(static_cast<float>(X) / Grid, static_cast<float>(Y) / Grid));
+                const float Mound = Deposit.DepthCm * FMath::Exp(-Ellipse * 2.35f);
+                const float Tail = FMath::Max(0.0f, U) * Deposit.DepthCm * 0.10f;
+                const float LocalX = Deposit.Center.X + Offset.X;
+                const float LocalY = Deposit.Center.Y + Offset.Y;
+                SnowDriftVertices.Add(FVector(LocalX, LocalY, SampleHeight(LocalX, LocalY) + Mound + Tail + 2.0f));
+                SnowDriftNormals.Add(FVector::UpVector);
+                SnowDriftUVs.Add(FVector2D(static_cast<float>(X) / Grid, static_cast<float>(Y) / Grid));
                 const float Blend = FMath::Clamp(1.0f - Ellipse * 0.22f, 0.0f, 1.0f);
-                Colors.Add(FLinearColor::LerpUsingHSV(FLinearColor(0.66f, 0.76f, 0.81f, 1.0f),
+                SnowDriftColors.Add(FLinearColor::LerpUsingHSV(
+                    FLinearColor(0.66f, 0.76f, 0.81f, 1.0f),
                     FLinearColor(0.91f, 0.95f, 0.98f, 1.0f), Blend));
             }
         }
+
         for (int32 Y = 0; Y < Grid; ++Y)
         {
             for (int32 X = 0; X < Grid; ++X)
@@ -736,12 +775,103 @@ void AArcticTestValley::BuildSnowDrifts()
                 const int32 B = A + 1;
                 const int32 C = A + Grid + 1;
                 const int32 D = C + 1;
-                Triangles.Add(A); Triangles.Add(B); Triangles.Add(C);
-                Triangles.Add(B); Triangles.Add(D); Triangles.Add(C);
+                SnowDriftTriangles.Append({A, B, C, B, D, C});
             }
         }
     }
-    SnowDriftMesh->CreateMeshSection_LinearColor(0, Vertices, Triangles, Normals, UVs, Colors, {}, false);
+
+    RebuildSnowDriftMesh();
 }
 
+void AArcticTestValley::UpdateSnowAccumulation(
+    const float DeltaSeconds,
+    const FVector& WindDirection,
+    const float WindSpeed,
+    const float GustIntensity,
+    const float SnowfallIntensity,
+    const float AirTemperatureC)
+{
+    SnowAccumulationTimer += DeltaSeconds;
+    if (SnowAccumulationTimer < 1.25f || SnowDeposits.IsEmpty())
+    {
+        return;
+    }
+
+    const float StepSeconds = FMath::Min(SnowAccumulationTimer, 3.0f);
+    SnowAccumulationTimer = 0.0f;
+    const FVector SafeWind = WindDirection.IsNearlyZero()
+        ? FVector(1.0f, 0.0f, 0.0f)
+        : WindDirection.GetSafeNormal2D();
+    const float ColdFactor = FMath::Clamp((-AirTemperatureC + 1.0f) / 24.0f, 0.0f, 1.0f);
+    const float Snowfall = FMath::Clamp(SnowfallIntensity, 0.0f, 1.0f);
+    const float WindFactor = FMath::Clamp(WindSpeed / 900.0f, 0.0f, 1.5f);
+    const float Gust = FMath::Clamp(GustIntensity, 0.0f, 1.0f);
+
+    bool bChanged = false;
+    for (FArcticSnowDeposit& Deposit : SnowDeposits)
+    {
+        const float SettlingRate = Snowfall * ColdFactor * (0.0015f + Deposit.Shelter * 0.0025f);
+        const float WindwardScour = WindFactor * Gust * (1.0f - Deposit.Shelter) * 0.00065f;
+        const float LeewardDrift = WindFactor * (0.00025f + Gust * 0.00055f);
+        const float TemperatureMelt = FMath::Max(0.0f, AirTemperatureC + 1.0f) * 0.00022f;
+        const float DeltaDepth = (SettlingRate - WindwardScour + LeewardDrift - TemperatureMelt) * StepSeconds;
+        const float NewDepth = FMath::Clamp(Deposit.DepthCm + DeltaDepth, 4.0f, 160.0f);
+        if (!FMath::IsNearlyEqual(NewDepth, Deposit.DepthCm, 0.002f))
+        {
+            Deposit.DepthCm = NewDepth;
+            Deposit.WindDirection = SafeWind;
+            Deposit.CrossWind = FVector(-SafeWind.Y, SafeWind.X, 0.0f);
+            bChanged = true;
+        }
+    }
+
+    if (bChanged)
+    {
+        RebuildSnowDriftMesh();
+    }
+}
+
+void AArcticTestValley::RebuildSnowDriftMesh()
+{
+    constexpr int32 Grid = 8;
+    const int32 VerticesPerPatch = (Grid + 1) * (Grid + 1);
+    for (int32 DriftIndex = 0; DriftIndex < SnowDeposits.Num(); ++DriftIndex)
+    {
+        const FArcticSnowDeposit& Deposit = SnowDeposits[DriftIndex];
+        const int32 BaseIndex = DriftIndex * VerticesPerPatch;
+        for (int32 Y = 0; Y <= Grid; ++Y)
+        {
+            for (int32 X = 0; X <= Grid; ++X)
+            {
+                const int32 VertexIndex = BaseIndex + Y * (Grid + 1) + X;
+                const float U = static_cast<float>(X) / Grid * 2.0f - 1.0f;
+                const float V = static_cast<float>(Y) / Grid * 2.0f - 1.0f;
+                const FVector Offset = Deposit.WindDirection * (U * Deposit.Length)
+                    + Deposit.CrossWind * (V * Deposit.Width);
+                const float Ellipse = U * U + V * V;
+                const float Mound = Deposit.DepthCm * FMath::Exp(-Ellipse * 2.35f);
+                const float Tail = FMath::Max(0.0f, U) * Deposit.DepthCm * 0.10f;
+                const float LocalX = Deposit.Center.X + Offset.X;
+                const float LocalY = Deposit.Center.Y + Offset.Y;
+                SnowDriftVertices[VertexIndex] = FVector(
+                    LocalX, LocalY, SampleHeight(LocalX, LocalY) + Mound + Tail + 2.0f);
+            }
+        }
+    }
+
+    if (SnowDriftMesh && !SnowDriftVertices.IsEmpty())
+    {
+        if (SnowDriftMesh->GetNumSections() == 0)
+        {
+            SnowDriftMesh->CreateMeshSection_LinearColor(
+                0, SnowDriftVertices, SnowDriftTriangles, SnowDriftNormals,
+                SnowDriftUVs, SnowDriftColors, {}, false);
+        }
+        else
+        {
+            SnowDriftMesh->UpdateMeshSection_LinearColor(
+                0, SnowDriftVertices, SnowDriftNormals, SnowDriftUVs, SnowDriftColors, {});
+        }
+    }
+}
 }
