@@ -4,7 +4,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "ArcticGameMode.generated.h"
 
-class AArcticAudioEnvironment;
+class AArcticAudioEnvironment;\nclass AArcticMenuCabin;
 
 /** Default gameplay mode for the first-person wilderness prototype. */
 UCLASS()
