@@ -494,8 +494,10 @@ void AArcticTestValley::Tick(const float DeltaSeconds)
         Weather->AdvanceWeather(DeltaSeconds);
     }
 
-    const UArcticWeatherSubsystem* IceWeather = Weather;
-    UpdateIceCracks(DeltaSeconds, PlayerPawn, IceWeather ? IceWeather->GetAirTemperatureC() : -18.0f);
+    const FArcticWeatherSample PlayerWeather = Weather
+        ? Weather->GetWeatherAtLocation(PlayerPawn ? PlayerPawn->GetActorLocation() : GetActorLocation())
+        : FArcticWeatherSample();
+    UpdateIceCracks(DeltaSeconds, PlayerPawn, PlayerWeather.AirTemperatureC);
 
     FVector WindDirection(1.0f, 0.22f, 0.0f);
     float WindSpeed = 480.0f;
@@ -539,7 +541,7 @@ void AArcticTestValley::Tick(const float DeltaSeconds)
         // Keep the forest canopy exposed to ambient weather. Only player-local
         // effects (snowfall, wind response, and visibility) consume the sheltered values.
         const float Shelter = Weather->GetForestShelter();
-        const float Visibility = Weather->GetWeatherVisibility();
+        const float Visibility = PlayerWeather.Visibility;
         const float StormFog = FMath::Lerp(0.0028f, 0.018f, 1.0f - Visibility);
         HeightFog->FogDensity = StormFog * (1.0f - Shelter * 0.24f);
         HeightFog->FogInscatteringColor = FLinearColor::LerpUsingHSV(
@@ -557,8 +559,8 @@ void AArcticTestValley::Tick(const float DeltaSeconds)
     const float WindStrength = FMath::Clamp(WindSpeed / 900.0f, 0.0f, 1.6f);
     const float Gust = FMath::Clamp(GustIntensity, 0.0f, 1.0f);
     UpdateFallingTreeSnow(DeltaSeconds, WindDirection, WindSpeed, Gust);
-    const float SnowfallIntensity = Weather ? Weather->GetSnowfallIntensity() : 0.35f;
-    const float AirTemperatureC = Weather ? Weather->GetAirTemperatureC() : -18.0f;
+    const float SnowfallIntensity = PlayerWeather.SnowfallIntensity;
+    const float AirTemperatureC = PlayerWeather.AirTemperatureC;
     UpdateSnowAccumulation(DeltaSeconds, WindDirection, WindSpeed, Gust, SnowfallIntensity, AirTemperatureC);
 
     for (int32 Index = 0; Index < WindTrees.Num(); ++Index)
@@ -816,10 +818,17 @@ void AArcticTestValley::UpdateSnowAccumulation(
     bool bChanged = false;
     for (FArcticSnowDeposit& Deposit : SnowDeposits)
     {
-        const float SettlingRate = Snowfall * ColdFactor * (0.0015f + Deposit.Shelter * 0.0025f);
-        const float WindwardScour = WindFactor * Gust * (1.0f - Deposit.Shelter) * 0.00065f;
-        const float LeewardDrift = WindFactor * (0.00025f + Gust * 0.00055f);
-        const float TemperatureMelt = FMath::Max(0.0f, AirTemperatureC + 1.0f) * 0.00022f;
+        const FArcticWeatherSample LocalWeather = GetWorld() && GetWorld()->GetSubsystem<UArcticWeatherSubsystem>()
+            ? GetWorld()->GetSubsystem<UArcticWeatherSubsystem>()->GetWeatherAtLocation(Deposit.Center)
+            : FArcticWeatherSample();
+        const float LocalColdFactor = FMath::Clamp((-LocalWeather.AirTemperatureC + 1.0f) / 24.0f, 0.0f, 1.0f);
+        const float LocalWindFactor = FMath::Clamp(LocalWeather.WindSpeed / 900.0f, 0.0f, 1.5f);
+        const float LocalGust = FMath::Clamp(LocalWeather.GustIntensity, 0.0f, 1.0f);
+        const float LocalSnowfall = FMath::Clamp(LocalWeather.SnowfallIntensity, 0.0f, 1.0f);
+        const float SettlingRate = LocalSnowfall * LocalColdFactor * (0.0015f + Deposit.Shelter * 0.0025f);
+        const float WindwardScour = LocalWindFactor * LocalGust * (1.0f - Deposit.Shelter) * 0.00065f;
+        const float LeewardDrift = LocalWindFactor * (0.00025f + LocalGust * 0.00055f);
+        const float TemperatureMelt = FMath::Max(0.0f, LocalWeather.AirTemperatureC + 1.0f) * 0.00022f;
         const float DeltaDepth = (SettlingRate - WindwardScour + LeewardDrift - TemperatureMelt) * StepSeconds;
         const float NewDepth = FMath::Clamp(Deposit.DepthCm + DeltaDepth, 4.0f, 160.0f);
         if (!FMath::IsNearlyEqual(NewDepth, Deposit.DepthCm, 0.002f))
