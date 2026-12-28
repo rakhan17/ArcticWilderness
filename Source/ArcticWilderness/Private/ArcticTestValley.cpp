@@ -345,8 +345,8 @@ void AArcticTestValley::Tick(const float DeltaSeconds)
     if (Weather)
     {
         WindDirection = Weather->GetWindDirection().GetSafeNormal2D();
-        WindSpeed = Weather->GetWindSpeed();
-        GustIntensity = Weather->GetGustIntensity();
+        WindSpeed = Weather->GetBaseWindSpeed();
+        GustIntensity = Weather->GetBaseGustIntensity();
 
         // Estimate shelter from nearby trees, favouring trees on the upwind side.
         float ShelterDensity = 0.0f;
