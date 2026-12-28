@@ -4,19 +4,20 @@ A first-person Arctic wilderness nature simulator built with **Unreal Engine 5**
 
 The experience is about atmosphere, scale, weather, terrain, and physical interaction with snow and ice—not quests, combat, or survival meters.
 
-> **Project status:** early technical prototype. The repository now includes a runtime-generated Arctic Test Valley greybox (terrain, frozen lake, simple conifer geometry) first-person C++ foundation, and a lightweight wind-driven snowfall field. It is not yet a polished or packaged playable game.
+> **Project status:** early technical prototype. The repository now includes a runtime-generated Arctic Test Valley greybox (terrain, frozen lake, simple conifer geometry) first-person C++ foundation, a lightweight wind-driven snowfall field, and wind-responsive vegetation. It is not yet a polished or packaged playable game.
 
 ## Current prototype
 
 - Runtime-generated 1 km² rolling terrain with two mountain forms and a lowland basin.
-- A frozen-lake surface and a simple ring of procedural conifers.
+- A frozen-lake surface and a 145 individually animated procedural conifers.
 - Automatic test-world and player-start spawning through the default GameMode.
 - First-person movement foundation and shared wind-state subsystem.\n- 420 camera-facing snow streaks updated as a single procedural mesh and driven by the shared wind/gust state.
 - Wind-oriented snow-drift mounds generated from the shared wind direction and speed.
 - Footprint meshes now have a shallow compressed center and raised snow rim.
+- Individual pine trees sway along the shared wind direction, with per-tree phase, height-based response, and gust modulation.
 - Unreal Procedural Mesh Component plugin enabled for the generated geometry.
 
-The environment is intentionally a **greybox**. Vertex colours and geometry are structural placeholders; authored snow/ice materials, continuously evolving accumulation, regional storm transitions, collision refinement, and environmental audio are future milestones. The current drift mounds are a static greybox approximation generated at world start; footprints remain session-only visual imprints. A basic polar sun, sky-atmosphere, skylight, and height-fog setup is included as a lighting baseline.
+The environment is intentionally a **greybox**. Vertex colours and geometry are structural placeholders; authored snow/ice materials, continuously evolving accumulation, regional storm transitions, collision refinement, and environmental audio are future milestones. The current drift mounds are a static greybox approximation generated at world start; footprints remain session-only visual imprints. Tree sway is a lightweight rigid-pivot prototype, not branch-level deformation. A basic polar sun, sky-atmosphere, skylight, and height-fog setup is included as a lighting baseline.
 
 ## Experience pillars
 
@@ -57,7 +58,7 @@ The project is being developed for native macOS first. Apple Silicon is the init
 
 ## Performance approach
 
-The first generated terrain uses a modest 65 × 65 vertex grid, with a small number of combined tree meshes. This is a layout prototype, not the final world-streaming or vegetation solution. The long-term target uses distance tiers and GPU-driven effects.
+The first generated terrain uses a modest 65 × 65 vertex grid, with individually animated low-poly tree components. This is a layout prototype, not the final world-streaming or vegetation solution. The long-term target uses distance tiers and GPU-driven effects.
 
 A MacBook Air M1 with 8 GB unified memory should be treated as a constrained test device. Low settings may be possible after optimisation; the highest visual preset is not promised on that hardware.
 
