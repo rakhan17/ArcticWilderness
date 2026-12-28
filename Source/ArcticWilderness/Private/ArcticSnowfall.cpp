@@ -25,12 +25,7 @@ void AArcticSnowfall::BeginPlay()
         ResetParticle(Particle, true);
     }
 
-    if (UArcticWeatherSubsystem* Weather = GetWorld()->GetSubsystem<UArcticWeatherSubsystem>())
-    {
-        Weather->SetWindState(FVector(1.0f, 0.22f, 0.0f), 480.0f, 0.32f);
-    }
-
-    RebuildSnowMesh(FVector::RightVector, FVector::ForwardVector, 0.0f);
+    RebuildSnowMesh(FVector::RightVector, FVector::ForwardVector, 0.0f, 0.32f);
 }
 
 void AArcticSnowfall::ResetParticle(FSnowParticle& Particle, const bool bRandomHeight)
@@ -68,6 +63,7 @@ void AArcticSnowfall::Tick(const float DeltaSeconds)
     float WindSpeed = 480.0f;
     float Gust = 0.32f;
     float Shelter = 0.0f;
+    float SnowfallIntensity = 0.32f;
 
     if (const UArcticWeatherSubsystem* Weather = World->GetSubsystem<UArcticWeatherSubsystem>())
     {
@@ -75,6 +71,7 @@ void AArcticSnowfall::Tick(const float DeltaSeconds)
         WindSpeed = Weather->GetWindSpeed();
         Gust = Weather->GetGustIntensity();
         Shelter = Weather->GetForestShelter();
+        SnowfallIntensity = Weather->GetSnowfallIntensity();
     }
 
     const float GustWave = 1.0f + Gust * (0.35f + 0.25f * FMath::Sin(World->GetTimeSeconds() * 1.7f));
@@ -104,10 +101,10 @@ void AArcticSnowfall::Tick(const float DeltaSeconds)
         CameraForward = FRotationMatrix(ViewRotation).GetUnitAxis(EAxis::X);
     }
 
-    RebuildSnowMesh(CameraRight, CameraForward, Shelter);
+    RebuildSnowMesh(CameraRight, CameraForward, Shelter, SnowfallIntensity);
 }
 
-void AArcticSnowfall::RebuildSnowMesh(const FVector& CameraRight, const FVector& CameraForward, const float ShelterFactor)
+void AArcticSnowfall::RebuildSnowMesh(const FVector& CameraRight, const FVector& CameraForward, const float ShelterFactor, const float SnowfallIntensity)
 {
     TArray<FVector> Vertices;
     TArray<int32> Triangles;
@@ -145,7 +142,7 @@ void AArcticSnowfall::RebuildSnowMesh(const FVector& CameraRight, const FVector&
         for (int32 Vertex = 0; Vertex < 4; ++Vertex)
         {
             Normals.Add(FacingNormal);
-            Colors.Add(FLinearColor(0.92f, 0.97f, 1.0f, 1.0f - FMath::Clamp(ShelterFactor, 0.0f, 1.0f) * 0.48f));
+            Colors.Add(FLinearColor(0.92f, 0.97f, 1.0f, FMath::Clamp(SnowfallIntensity, 0.0f, 1.0f) * (1.0f - FMath::Clamp(ShelterFactor, 0.0f, 1.0f) * 0.48f)));
         }
         UVs.Append({ FVector2D(0.0f, 0.0f), FVector2D(1.0f, 0.0f),
             FVector2D(1.0f, 1.0f), FVector2D(0.0f, 1.0f) });
