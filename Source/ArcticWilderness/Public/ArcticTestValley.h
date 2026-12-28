@@ -40,6 +40,9 @@ private:
     void UpdateIceCracks(float DeltaSeconds, const APawn* PlayerPawn, float AirTemperatureC);
     void AddIceCrack(const FVector& LocalStart, float IceThicknessCm);
     void RebuildIceCrackMesh();
+
+    UFUNCTION(BlueprintImplementableEvent, Category = "Arctic|Ice")
+    void OnIceCrackGenerated(float IceThicknessCm, FVector WorldLocation, float Stress);
     void BuildPineForest();
     void BuildSnowDrifts();
     void UpdateFallingTreeSnow(float DeltaSeconds, const FVector& WindDirection, float WindSpeed, float GustIntensity);
