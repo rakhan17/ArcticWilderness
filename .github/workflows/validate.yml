@@ -98,12 +98,12 @@ jobs:
           assert "SnowTrailAccumulator" in character
           assert "SpawnActor<AArcticFootprint>" in character
           assert "UpdateWindResponse(DeltaSeconds)" in character
-          assert "GetWindSpeed()" in character and "GetGustIntensity()" in character
+          assert "LocalWeather.WindSpeed" in character and "LocalWeather.GustIntensity" in character
           assert "WindSwayRotation" in character and "WindSwayLocation" in character
           assert "RInterpTo" in character and "VInterpTo" in character
           assert "UpdateBreath(DeltaSeconds)" in character
           assert "RebuildBreathMesh" in character and "CreateMeshSection_LinearColor" in character
-          assert "GetAirTemperatureC" in character and "GetWindSpeed()" in character
+          assert "LocalWeather.AirTemperatureC" in character and "LocalWeather.WindSpeed" in character
           assert "SetAirTemperatureC" in weather and "AirTemperatureC = -18.0f" in weather_header
           assert "GetSnowfallIntensity" in weather_header and "SetSnowfallIntensity" in weather
           assert "EArcticWeatherPreset" in weather_header
@@ -111,7 +111,7 @@ jobs:
           assert "TargetWeatherVisibility" in weather and "FInterpTo" in weather
           assert "Weather->AdvanceWeather(DeltaSeconds)" in valley
           assert "PlayerWeather.Visibility" in valley and "StormFog" in valley
-          assert "SnowfallIntensity" in snowfall and "GetSnowfallIntensity" in snowfall
+          assert "SnowfallIntensity" in snowfall and "GetWeatherAtLocation" in snowfall
           assert "SnowfallIntensity = 0.32f" in weather_header
           weather_zone_header = Path("Source/ArcticWilderness/Public/ArcticWeatherZone.h").read_text()
           weather_zone = Path("Source/ArcticWilderness/Private/ArcticWeatherZone.cpp").read_text()
