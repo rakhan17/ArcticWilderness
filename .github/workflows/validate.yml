@@ -132,7 +132,7 @@ jobs:
           assert "LensDepth = 36.0f" in character and "HalfWidth = 22.0f" in character
           assert "UpdateIceCracks" in valley and "AddIceCrack" in valley
           assert "RebuildIceCrackMesh" in valley and "CreateMeshSection_LinearColor" in valley
-          assert "EstimatedIceThicknessCm" in valley and "GetAirTemperatureC" in valley
+          assert "EstimatedIceThicknessCm" in valley and "PlayerWeather.AirTemperatureC" in valley
           assert "OnIceCrackGenerated" in valley and "IceCrackMesh" in valley_header
           assert "IceCrackCooldown" in valley_header and "IceStressAccumulator" in valley_header
           print("Project metadata, spatial weather zones, soft weather blending, local snowfall, player exposure, regional snow deposits, fog, weather presets/transitions, vegetation, ice cracks, footprints, and snow trails source checks passed.")
