@@ -13,6 +13,7 @@ public class ArcticWilderness : ModuleRules
             "Engine",
             "InputCore",
             "EnhancedInput",
+            "UMG",
             "ProceduralMeshComponent"
         });
 
