@@ -110,7 +110,7 @@ jobs:
           assert "Weather->AdvanceWeather(DeltaSeconds)" in valley
           assert "GetWeatherVisibility" in valley and "StormFog" in valley
           assert "SnowfallIntensity" in snowfall and "GetSnowfallIntensity" in snowfall
-          assert "SnowfallIntensity = 0.35f" in weather_header
+          assert "SnowfallIntensity = 0.32f" in weather_header
           assert "DefaultParticle.DefaultParticle" in character
           assert "UpdateGoggles(DeltaSeconds)" in character
           assert "RebuildGogglesMesh" in character and "CreateMeshSection_LinearColor" in character
