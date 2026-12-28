@@ -57,6 +57,8 @@ jobs:
               "Source/ArcticWilderness/Private/ArcticWeatherSubsystem.cpp",
               "Source/ArcticWilderness/Public/ArcticWeatherZone.h",
               "Source/ArcticWilderness/Private/ArcticWeatherZone.cpp",
+              "Source/ArcticWilderness/Public/ArcticAudioEnvironment.h",
+              "Source/ArcticWilderness/Private/ArcticAudioEnvironment.cpp",
           ]
           missing = [path for path in required if not Path(path).is_file()]
           if missing:
@@ -135,7 +137,17 @@ jobs:
           assert "EstimatedIceThicknessCm" in valley and "PlayerWeather.AirTemperatureC" in valley
           assert "OnIceCrackGenerated" in valley and "IceCrackMesh" in valley_header
           assert "IceCrackCooldown" in valley_header and "IceStressAccumulator" in valley_header
-          print("Project metadata, spatial weather zones, soft weather blending, local snowfall, player exposure, regional snow deposits, fog, weather presets/transitions, vegetation, ice cracks, footprints, and snow trails source checks passed.")
+          audio_header = Path("Source/ArcticWilderness/Public/ArcticAudioEnvironment.h").read_text()
+          audio = Path("Source/ArcticWilderness/Private/ArcticAudioEnvironment.cpp").read_text()
+          assert "AArcticAudioEnvironment" in audio_header and "OpenWindSound" in audio_header
+          assert all(name in audio_header for name in ["ForestWindSound", "SnowfallAmbienceSound", "FrozenLakeAmbienceSound", "IceCrackSound"])
+          assert "GetWeatherAtLocation" in audio and "UpdateLoop" in audio
+          assert "PlaySnowFootstep" in audio and "PlaySnowTrail" in audio
+          assert "PlayIceCrack" in audio and "PlayTreeSnowShedding" in audio
+          assert "PlaySnowFootstep" in character and "PlaySnowTrail" in character
+          assert "PlayIceCrack" in valley and "PlayTreeSnowShedding" in valley
+          assert "SpawnActor<AArcticAudioEnvironment>" in game_mode
+          print("Project metadata, spatial weather, local weather sampling, environmental audio mixer, weather-aware ambience, ice/footstep/tree events, vegetation, ice cracks, footprints, and snow trails source checks passed.")
           PY
 
       - name: Check for accidental secrets
