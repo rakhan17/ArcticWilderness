@@ -30,6 +30,7 @@ private:
     void BuildTerrain();
     void BuildFrozenLake();
     void BuildPineForest();
+    void BuildSnowDrifts();
     float SampleHeight(float X, float Y) const;
 
     UPROPERTY(VisibleAnywhere, Category = "Arctic|World")
@@ -40,6 +41,9 @@ private:
 
     UPROPERTY(VisibleAnywhere, Category = "Arctic|World")
     TObjectPtr<UProceduralMeshComponent> ForestMesh;
+
+    UPROPERTY(VisibleAnywhere, Category = "Arctic|Snow")
+    TObjectPtr<UProceduralMeshComponent> SnowDriftMesh;
 
     UPROPERTY(VisibleAnywhere, Category = "Arctic|Atmosphere")
     TObjectPtr<UDirectionalLightComponent> SunLight;
