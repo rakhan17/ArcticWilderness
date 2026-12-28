@@ -75,6 +75,10 @@ AArcticPlayerCharacter::AArcticPlayerCharacter()
 void AArcticPlayerCharacter::BeginPlay()
 {
     Super::BeginPlay();
+    if (FirstPersonCamera)
+    {
+        FirstPersonCamera->SetFieldOfView(CameraFieldOfView);
+    }
     if (GetWorld())
     {
         AudioEnvironment = Cast<AArcticAudioEnvironment>(
@@ -591,6 +595,22 @@ void AArcticPlayerCharacter::UpdatePauseCamera(const float DeltaSeconds)
     }
 }
 
+void AArcticPlayerCharacter::SetMouseSensitivity(const float Value)
+{
+    MouseSensitivity = FMath::Clamp(Value, 0.2f, 2.5f);
+    SaveConfig();
+}
+
+void AArcticPlayerCharacter::SetCameraFieldOfView(const float Value)
+{
+    CameraFieldOfView = FMath::Clamp(Value, 70.0f, 110.0f);
+    if (FirstPersonCamera)
+    {
+        FirstPersonCamera->SetFieldOfView(CameraFieldOfView);
+    }
+    SaveConfig();
+}
+
 void AArcticPlayerCharacter::MoveForward(const float Value)
 {
     if (Controller && !FMath::IsNearlyZero(Value))
@@ -609,10 +629,10 @@ void AArcticPlayerCharacter::MoveRight(const float Value)
 
 void AArcticPlayerCharacter::Turn(const float Value)
 {
-    AddControllerYawInput(Value);
+    AddControllerYawInput(Value * MouseSensitivity);
 }
 
 void AArcticPlayerCharacter::LookUp(const float Value)
 {
-    AddControllerPitchInput(Value);
+    AddControllerPitchInput(Value * MouseSensitivity);
 }
