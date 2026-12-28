@@ -30,7 +30,7 @@ void AArcticSnowfall::BeginPlay()
         Weather->SetWindState(FVector(1.0f, 0.22f, 0.0f), 480.0f, 0.32f);
     }
 
-    RebuildSnowMesh(FVector::RightVector, FVector::ForwardVector);
+    RebuildSnowMesh(FVector::RightVector, FVector::ForwardVector, 0.0f);
 }
 
 void AArcticSnowfall::ResetParticle(FSnowParticle& Particle, const bool bRandomHeight)
@@ -67,12 +67,14 @@ void AArcticSnowfall::Tick(const float DeltaSeconds)
     FVector WindDirection(1.0f, 0.22f, 0.0f);
     float WindSpeed = 480.0f;
     float Gust = 0.32f;
+    float Shelter = 0.0f;
 
     if (const UArcticWeatherSubsystem* Weather = World->GetSubsystem<UArcticWeatherSubsystem>())
     {
         WindDirection = Weather->GetWindDirection();
         WindSpeed = Weather->GetWindSpeed();
         Gust = Weather->GetGustIntensity();
+        Shelter = Weather->GetForestShelter();
     }
 
     const float GustWave = 1.0f + Gust * (0.35f + 0.25f * FMath::Sin(World->GetTimeSeconds() * 1.7f));
@@ -81,7 +83,7 @@ void AArcticSnowfall::Tick(const float DeltaSeconds)
     for (FSnowParticle& Particle : Particles)
     {
         Particle.Position -= WindVelocity * DeltaSeconds;
-        Particle.Position.Z -= Particle.FallSpeed * DeltaSeconds;
+        Particle.Position.Z -= Particle.FallSpeed * (1.0f - Shelter * 0.18f) * DeltaSeconds;
 
         if (Particle.Position.Z < -900.0f
             || FMath::Abs(Particle.Position.X) > FieldHalfWidth * 1.25f
@@ -102,10 +104,10 @@ void AArcticSnowfall::Tick(const float DeltaSeconds)
         CameraForward = FRotationMatrix(ViewRotation).GetUnitAxis(EAxis::X);
     }
 
-    RebuildSnowMesh(CameraRight, CameraForward);
+    RebuildSnowMesh(CameraRight, CameraForward, Shelter);
 }
 
-void AArcticSnowfall::RebuildSnowMesh(const FVector& CameraRight, const FVector& CameraForward)
+void AArcticSnowfall::RebuildSnowMesh(const FVector& CameraRight, const FVector& CameraForward, const float ShelterFactor)
 {
     TArray<FVector> Vertices;
     TArray<int32> Triangles;
@@ -143,7 +145,7 @@ void AArcticSnowfall::RebuildSnowMesh(const FVector& CameraRight, const FVector&
         for (int32 Vertex = 0; Vertex < 4; ++Vertex)
         {
             Normals.Add(FacingNormal);
-            Colors.Add(FLinearColor(0.92f, 0.97f, 1.0f, 1.0f));
+            Colors.Add(FLinearColor(0.92f, 0.97f, 1.0f, 1.0f - FMath::Clamp(ShelterFactor, 0.0f, 1.0f) * 0.48f));
         }
         UVs.Append({ FVector2D(0.0f, 0.0f), FVector2D(1.0f, 0.0f),
             FVector2D(1.0f, 1.0f), FVector2D(0.0f, 1.0f) });
