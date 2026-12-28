@@ -96,8 +96,8 @@ namespace ArcticValley
 
 AArcticTestValley::AArcticTestValley()
 {
-    PrimaryActorTick.bCanEverTick = false;
-    SetActorTickEnabled(false);
+    PrimaryActorTick.bCanEverTick = true;
+    PrimaryActorTick.TickGroup = TG_PostUpdateWork;
 
     TerrainMesh = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("Terrain"));
     SetRootComponent(TerrainMesh);
@@ -106,9 +106,6 @@ AArcticTestValley::AArcticTestValley()
     LakeMesh = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("FrozenLake"));
     LakeMesh->SetupAttachment(TerrainMesh);
     LakeMesh->bUseAsyncCooking = true;
-
-    ForestMesh = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("PineForest"));
-    ForestMesh->SetupAttachment(TerrainMesh);
 
     SnowDriftMesh = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("WindFormedSnowDrifts"));
     SnowDriftMesh->SetupAttachment(TerrainMesh);
@@ -259,14 +256,12 @@ void AArcticTestValley::BuildPineForest()
 {
     using namespace ArcticValley;
 
-    TArray<FVector> Vertices;
-    TArray<int32> Triangles;
-    TArray<FVector> Normals;
-    TArray<FVector2D> UVs;
-    TArray<FLinearColor> Colors;
-
     constexpr int32 TreeCount = 145;
     constexpr int32 Sides = 7;
+
+    WindTrees.Reset();
+    TreeSwayPhases.Reset();
+    TreeSwayResponses.Reset();
 
     for (int32 Index = 0; Index < TreeCount; ++Index)
     {
@@ -283,19 +278,95 @@ void AArcticTestValley::BuildPineForest()
         const float Ground = SampleHeight(X, Y);
         const float TreeHeight = 520.0f + (Index % 9) * 78.0f;
         const float TreeRadius = TreeHeight * 0.24f;
-        const FVector Base(X, Y, Ground);
 
-        AddCylinder(Base, TreeRadius * 0.18f, TreeHeight * 0.34f, Sides,
+        TArray<FVector> Vertices;
+        TArray<int32> Triangles;
+        TArray<FVector> Normals;
+        TArray<FVector2D> UVs;
+        TArray<FLinearColor> Colors;
+
+        AddCylinder(FVector::ZeroVector, TreeRadius * 0.18f, TreeHeight * 0.34f, Sides,
             FLinearColor(0.20f, 0.17f, 0.13f, 1.0f), Vertices, Triangles, Normals, UVs, Colors);
-
-        AddCone(Base + FVector(0.0f, 0.0f, TreeHeight * 0.18f), TreeRadius, TreeHeight * 0.62f, Sides,
+        AddCone(FVector(0.0f, 0.0f, TreeHeight * 0.18f), TreeRadius, TreeHeight * 0.62f, Sides,
             FLinearColor(0.16f, 0.25f, 0.23f, 1.0f), Vertices, Triangles, Normals, UVs, Colors);
-        AddCone(Base + FVector(0.0f, 0.0f, TreeHeight * 0.42f), TreeRadius * 0.78f, TreeHeight * 0.48f, Sides,
+        AddCone(FVector(0.0f, 0.0f, TreeHeight * 0.42f), TreeRadius * 0.78f, TreeHeight * 0.48f, Sides,
             FLinearColor(0.22f, 0.32f, 0.29f, 1.0f), Vertices, Triangles, Normals, UVs, Colors);
+
+        UProceduralMeshComponent* TreeMesh = NewObject<UProceduralMeshComponent>(this);
+        if (!TreeMesh)
+        {
+            continue;
+        }
+
+        TreeMesh->SetupAttachment(TerrainMesh);
+        TreeMesh->SetRelativeLocation(FVector(X, Y, Ground));
+        TreeMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        TreeMesh->SetCastShadow(true);
+        TreeMesh->bUseAsyncCooking = false;
+        AddInstanceComponent(TreeMesh);
+        TreeMesh->RegisterComponent();
+        TreeMesh->CreateMeshSection_LinearColor(0, Vertices, Triangles, Normals, UVs, Colors, {}, false);
+
+        WindTrees.Add(TreeMesh);
+        TreeSwayPhases.Add(FMath::FRandRange(0.0f, 2.0f * PI));
+        // Taller trees have a slower, more restrained response to gusts.
+        TreeSwayResponses.Add(FMath::Sqrt(620.0f / TreeHeight));
+    }
+}
+
+void AArcticTestValley::Tick(const float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+
+    UWorld* World = GetWorld();
+    if (!World || WindTrees.IsEmpty())
+    {
+        return;
     }
 
-    ForestMesh->CreateMeshSection_LinearColor(0, Vertices, Triangles, Normals, UVs, Colors, {}, false);
-    ForestMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    FVector WindDirection(1.0f, 0.22f, 0.0f);
+    float WindSpeed = 480.0f;
+    float GustIntensity = 0.32f;
+
+    if (const UArcticWeatherSubsystem* Weather = World->GetSubsystem<UArcticWeatherSubsystem>())
+    {
+        WindDirection = Weather->GetWindDirection().GetSafeNormal2D();
+        WindSpeed = Weather->GetWindSpeed();
+        GustIntensity = Weather->GetGustIntensity();
+    }
+
+    if (WindDirection.IsNearlyZero())
+    {
+        WindDirection = FVector(1.0f, 0.0f, 0.0f);
+    }
+
+    const float Time = World->GetTimeSeconds();
+    const float WindStrength = FMath::Clamp(WindSpeed / 900.0f, 0.0f, 1.6f);
+    const float Gust = FMath::Clamp(GustIntensity, 0.0f, 1.0f);
+
+    for (int32 Index = 0; Index < WindTrees.Num(); ++Index)
+    {
+        UProceduralMeshComponent* Tree = WindTrees[Index];
+        if (!IsValid(Tree))
+        {
+            continue;
+        }
+
+        const float Response = TreeSwayResponses.IsValidIndex(Index) ? TreeSwayResponses[Index] : 1.0f;
+        const float Phase = TreeSwayPhases.IsValidIndex(Index) ? TreeSwayPhases[Index] : 0.0f;
+        const float Frequency = 1.15f + Response * 1.35f;
+        const float Wave = FMath::Sin(Time * Frequency + Phase);
+        const float SecondaryWave = FMath::Sin(Time * (Frequency * 0.47f) + Phase * 1.7f);
+        const float GustPulse = 0.72f + Gust * (0.28f + 0.22f * FMath::Sin(Time * 0.63f + Phase));
+        const float Angle = (1.0f + WindStrength * 5.5f) * Response
+            * GustPulse * (Wave * 0.72f + SecondaryWave * 0.28f);
+
+        // Wind direction determines the lean axis; each tree keeps its own phase.
+        const float Pitch = WindDirection.X * Angle;
+        const float Roll = -WindDirection.Y * Angle;
+        Tree->SetRelativeRotation(FRotator(Pitch, 0.0f, Roll));
+    }
+}
 
 void AArcticTestValley::BuildSnowDrifts()
 {
