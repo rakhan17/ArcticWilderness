@@ -7,6 +7,7 @@ class AArcticAudioEnvironment;
 #include "ArcticPlayerCharacter.generated.h"
 
 class UCameraComponent;
+class USpringArmComponent;
 class UInputComponent;
 class UProceduralMeshComponent;
 
@@ -42,6 +43,9 @@ protected:
     void MoveRight(float Value);
     void Turn(float Value);
     void LookUp(float Value);
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
+    TObjectPtr<USpringArmComponent> CameraBoom;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
     TObjectPtr<UCameraComponent> FirstPersonCamera;
