@@ -58,7 +58,14 @@ jobs:
           if missing:
               raise SystemExit("Missing required project files: " + ", ".join(missing))
 
-          snowfall = Path("Source/ArcticWilderness/Private/ArcticSnowfall.cpp").read_text()\n          assert "UpdateMeshSection_LinearColor" in snowfall\n          assert "GetWindDirection" in snowfall and "GetWindSpeed" in snowfall\n          print("Project metadata, plugins, snowfall integration, and prototype source checks passed.")
+          snowfall = Path("Source/ArcticWilderness/Private/ArcticSnowfall.cpp").read_text()
+          assert "UpdateMeshSection_LinearColor" in snowfall
+          assert "GetWindDirection" in snowfall and "GetWindSpeed" in snowfall
+          footprints = Path("Source/ArcticWilderness/Private/ArcticFootprint.cpp").read_text()
+          character = Path("Source/ArcticWilderness/Private/ArcticPlayerCharacter.cpp").read_text()
+          assert "CreateMeshSection_LinearColor" in footprints
+          assert "SpawnActor<AArcticFootprint>" in character
+          print("Project metadata, snowfall, and footprint prototype source checks passed.")
           PY
 
       - name: Check for accidental secrets
