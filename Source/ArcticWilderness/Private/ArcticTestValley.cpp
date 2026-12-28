@@ -488,7 +488,12 @@ void AArcticTestValley::Tick(const float DeltaSeconds)
     const APawn* PlayerPawn = World->GetFirstPlayerController()
         ? World->GetFirstPlayerController()->GetPawn()
         : nullptr;
-    const UArcticWeatherSubsystem* IceWeather = World->GetSubsystem<UArcticWeatherSubsystem>();
+    if (Weather)
+    {
+        Weather->AdvanceWeather(DeltaSeconds);
+    }
+
+    const UArcticWeatherSubsystem* IceWeather = Weather;
     UpdateIceCracks(DeltaSeconds, PlayerPawn, IceWeather ? IceWeather->GetAirTemperatureC() : -18.0f);
 
     FVector WindDirection(1.0f, 0.22f, 0.0f);
@@ -534,7 +539,13 @@ void AArcticTestValley::Tick(const float DeltaSeconds)
         // Keep the forest canopy exposed to ambient weather. Only player-local
         // effects (snowfall, wind response, and visibility) consume the sheltered values.
         const float Shelter = Weather->GetForestShelter();
-        HeightFog->FogDensity = 0.0035f * (1.0f - Shelter * 0.28f);
+        const float Visibility = Weather->GetWeatherVisibility();
+        const float StormFog = FMath::Lerp(0.0028f, 0.018f, 1.0f - Visibility);
+        HeightFog->FogDensity = StormFog * (1.0f - Shelter * 0.24f);
+        HeightFog->FogInscatteringColor = FLinearColor::LerpUsingHSV(
+            FLinearColor(0.62f, 0.73f, 0.82f),
+            FLinearColor(0.43f, 0.54f, 0.64f),
+            1.0f - Visibility);
     }
 
     if (WindDirection.IsNearlyZero())
