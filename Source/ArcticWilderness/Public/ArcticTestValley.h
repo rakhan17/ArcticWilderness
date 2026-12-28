@@ -9,6 +9,13 @@ class UDirectionalLightComponent;
 class USkyLightComponent;
 class USkyAtmosphereComponent;
 class UExponentialHeightFogComponent;
+class APawn;
+
+struct FArcticIceCrack
+{
+    TArray<FVector> Points;
+    float Width = 5.0f;
+};
 
 /**
  * Runtime-generated greybox environment for the first playable world milestone.
@@ -30,6 +37,9 @@ protected:
 private:
     void BuildTerrain();
     void BuildFrozenLake();
+    void UpdateIceCracks(float DeltaSeconds, const APawn* PlayerPawn, float AirTemperatureC);
+    void AddIceCrack(const FVector& LocalStart, float IceThicknessCm);
+    void RebuildIceCrackMesh();
     void BuildPineForest();
     void BuildSnowDrifts();
     void UpdateFallingTreeSnow(float DeltaSeconds, const FVector& WindDirection, float WindSpeed, float GustIntensity);
@@ -40,6 +50,16 @@ private:
 
     UPROPERTY(VisibleAnywhere, Category = "Arctic|World")
     TObjectPtr<UProceduralMeshComponent> LakeMesh;
+
+    UPROPERTY(VisibleAnywhere, Category = "Arctic|Ice")
+    TObjectPtr<UProceduralMeshComponent> IceCrackMesh;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Arctic|Ice", meta = (AllowPrivateAccess = "true"))
+    float EstimatedIceThicknessCm = 62.0f;
+
+    TArray<FArcticIceCrack> IceCracks;
+    float IceStressAccumulator = 0.0f;
+    float IceCrackCooldown = 0.0f;
 
     UPROPERTY(Transient, Category = "Arctic|Vegetation")
     TArray<TObjectPtr<UProceduralMeshComponent>> WindTrees;
