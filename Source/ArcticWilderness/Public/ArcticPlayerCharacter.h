@@ -34,6 +34,18 @@ protected:
     TObjectPtr<UCameraComponent> FirstPersonCamera;
 
 private:
+    void UpdateWindResponse(float DeltaSeconds);
+
+    UPROPERTY(EditDefaultsOnly, Category = "Arctic|Wind", meta = (ClampMin = "0.0", ClampMax = "3.0"))
+    float WindCameraSwayDegrees = 1.35f;
+
+    UPROPERTY(EditDefaultsOnly, Category = "Arctic|Wind", meta = (ClampMin = "0.0", ClampMax = "10.0"))
+    float WindCameraDriftCentimeters = 1.8f;
+
+    FVector CameraBaseLocation = FVector::ZeroVector;
+    FRotator WindSwayRotation = FRotator::ZeroRotator;
+    FVector WindSwayLocation = FVector::ZeroVector;
+    float WindGustPhase = 0.0f;
     float FootstepAccumulator = 0.0f;
     bool bNextFootLeft = true;
 };
