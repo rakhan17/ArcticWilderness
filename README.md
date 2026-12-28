@@ -4,7 +4,17 @@ A first-person Arctic wilderness nature simulator built with **Unreal Engine 5**
 
 The experience is about atmosphere, scale, weather, terrain, and physical interaction with snow and ice—not quests, combat, or survival meters.
 
-> **Project status:** foundation / early prototype. This repository currently contains the Unreal project scaffold and engineering documentation. It does not yet contain a playable packaged game or production environment assets.
+> **Project status:** early technical prototype. The repository now includes a runtime-generated Arctic Test Valley greybox (terrain, frozen lake, simple conifer geometry) and first-person C++ foundation. It is not yet a polished or packaged playable game.
+
+## Current prototype
+
+- Runtime-generated 1 km² rolling terrain with two mountain forms and a lowland basin.
+- A frozen-lake surface and a simple ring of procedural conifers.
+- Automatic test-world and player-start spawning through the default GameMode.
+- First-person movement foundation and shared wind-state subsystem.
+- Unreal Procedural Mesh Component plugin enabled for the generated geometry.
+
+The environment is intentionally a **greybox**. Vertex colours and geometry are structural placeholders; authored snow/ice materials, collision refinement, lighting, weather effects, and audio are future milestones.
 
 ## Experience pillars
 
@@ -16,12 +26,10 @@ The experience is about atmosphere, scale, weather, terrain, and physical intera
 
 ## Technology
 
-- Unreal Engine 5, C++ first with Blueprint extension points.
+- Unreal Engine 5.6, C++ first with Blueprint extension points.
 - Native macOS rendering through Apple's Metal RHI.
-- World Partition and Procedural Content Generation for world expansion.
-- Niagara GPU particles for snow and wind-driven atmospheric effects.
-- Material/shader and render-target techniques for scalable snow accumulation and deformation.
-- GitHub Actions for repository validation and release automation.
+- Procedural Mesh Component for the initial generated test terrain.
+- Planned: World Partition / PCG, Niagara GPU particles, material and render-target snow deformation.
 
 ## Repository layout
 
@@ -32,31 +40,28 @@ The experience is about atmosphere, scale, weather, terrain, and physical intera
 ├── Content/                 # Unreal assets (added as the project grows)
 ├── Docs/                    # Architecture, roadmap, build notes
 ├── Source/ArcticWilderness/ # C++ game module
-├── ArcticWilderness.uproject
-├── .gitattributes
-├── .gitignore
-└── README.md
+└── ArcticWilderness.uproject
 ```
 
 ## Getting started
 
-1. Install a compatible Unreal Engine 5 release with macOS support.
+1. Install Unreal Engine 5.6 with macOS support and the Procedural Mesh Component plugin.
 2. Clone this repository.
 3. Open `ArcticWilderness.uproject` in Unreal Editor and allow it to generate project files.
 4. Generate Xcode project files if prompted, then build the `ArcticWildernessEditor` target.
-5. See [Docs/BUILDING.md](Docs/BUILDING.md) for the current build limitations and intended workflow.
+5. See [Docs/BUILDING.md](Docs/BUILDING.md) for current build limitations.
 
 The project is being developed for native macOS first. Apple Silicon is the initial optimisation priority; Intel Mac support has not yet been declared.
 
 ## Performance approach
 
-The visual target is extreme realism, but simulation cost must scale with distance and hardware. Close-range snow interaction receives the highest fidelity; distant snow uses GPU particles, material effects, and lower-frequency updates. The first milestone is a compact test valley, not the entire seamless world.
+The first generated terrain uses a modest 65 × 65 vertex grid, with a small number of combined tree meshes. This is a layout prototype, not the final world-streaming or vegetation solution. The long-term target uses distance tiers and GPU-driven effects.
 
 A MacBook Air M1 with 8 GB unified memory should be treated as a constrained test device. Low settings may be possible after optimisation; the highest visual preset is not promised on that hardware.
 
 ## Build and releases
 
-- `validate.yml` checks project metadata and repository structure on GitHub-hosted runners.
+- `validate.yml` checks project metadata and required source files on GitHub-hosted runners.
 - `build-macos.yml` is a manual build preflight. A GitHub-hosted runner does **not** include Unreal Engine. A real package build requires an authorised Unreal Engine installation and a runner with sufficient memory and disk.
 - Stable and Beta releases will use separate GitHub Release channels once signed macOS packages and the updater are implemented.
 
