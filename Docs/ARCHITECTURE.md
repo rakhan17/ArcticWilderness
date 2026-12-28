@@ -67,3 +67,10 @@ A sequence of changing cinematic landscape shots with timed text fades, ending b
 ## Performance
 
 Use scalable effects and distance tiers. The first optimisation target is stable frame pacing on supported Apple Silicon Macs, not a promise that every high-end effect runs on every Mac. The M1 8 GB class is a constrained low-settings test target.
+
+
+## Startup menu
+
+A native C++ UMG startup overlay is created after the player is possessed. It exposes exactly three top-level actions: Explore, Settings, and Credits. Explore dismisses the overlay and restores first-person movement; Settings reuses the supported mouse sensitivity, field-of-view, and overall graphics-quality controls; Credits opens a simple project credits page.
+
+The current menu is layered over the generated Arctic test valley. The intended cinematic cabin scene (interior, rocking chair, warm windows, chimney smoke, storm-lit trees, and authored ambience) is not yet built. The menu and settings have not yet been compiled or exercised in Unreal Editor.
