@@ -1,15 +1,11 @@
 name: macOS build preflight
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
     inputs:
       configuration:
         description: Unreal build configuration
         required: true
-        default: Development
         type: choice
         options:
           - Development
@@ -24,7 +20,7 @@ jobs:
     runs-on: macos-15
     env:
       UE_ROOT: ${{ vars.UNREAL_ENGINE_ROOT }}
-      BUILD_CONFIGURATION: ${{ inputs.configuration || 'Development' }}
+      BUILD_CONFIGURATION: ${{ inputs.configuration }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
