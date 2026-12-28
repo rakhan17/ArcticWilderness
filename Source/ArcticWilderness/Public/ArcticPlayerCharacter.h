@@ -23,6 +23,7 @@ public:
 
 protected:
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
+    virtual void Tick(float DeltaSeconds) override;
 
     void MoveForward(float Value);
     void MoveRight(float Value);
@@ -31,4 +32,8 @@ protected:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
     TObjectPtr<UCameraComponent> FirstPersonCamera;
+
+private:
+    float FootstepAccumulator = 0.0f;
+    bool bNextFootLeft = true;
 };
