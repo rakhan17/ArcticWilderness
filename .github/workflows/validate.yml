@@ -48,6 +48,8 @@ jobs:
               "Source/ArcticWilderness/Public/ArcticTestValley.h",
               "Source/ArcticWilderness/Private/ArcticTestValley.cpp",
               "Source/ArcticWilderness/Public/ArcticSnowfall.h",
+              "Source/ArcticWilderness/Public/ArcticFootprint.h",
+              "Source/ArcticWilderness/Private/ArcticFootprint.cpp",
               "Source/ArcticWilderness/Private/ArcticSnowfall.cpp",
               "Source/ArcticWilderness/Public/ArcticWeatherSubsystem.h",
               "Source/ArcticWilderness/Private/ArcticWeatherSubsystem.cpp",
