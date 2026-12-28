@@ -55,6 +55,8 @@ jobs:
               "Source/ArcticWilderness/Private/ArcticSnowfall.cpp",
               "Source/ArcticWilderness/Public/ArcticWeatherSubsystem.h",
               "Source/ArcticWilderness/Private/ArcticWeatherSubsystem.cpp",
+              "Source/ArcticWilderness/Public/ArcticWeatherZone.h",
+              "Source/ArcticWilderness/Private/ArcticWeatherZone.cpp",
           ]
           missing = [path for path in required if not Path(path).is_file()]
           if missing:
@@ -108,9 +110,20 @@ jobs:
           assert all(name in weather for name in ["SetWeatherPreset", "AdvanceWeather", "EArcticWeatherPreset::Clear", "EArcticWeatherPreset::Blizzard"])
           assert "TargetWeatherVisibility" in weather and "FInterpTo" in weather
           assert "Weather->AdvanceWeather(DeltaSeconds)" in valley
-          assert "GetWeatherVisibility" in valley and "StormFog" in valley
+          assert "PlayerWeather.Visibility" in valley and "StormFog" in valley
           assert "SnowfallIntensity" in snowfall and "GetSnowfallIntensity" in snowfall
           assert "SnowfallIntensity = 0.32f" in weather_header
+          weather_zone_header = Path("Source/ArcticWilderness/Public/ArcticWeatherZone.h").read_text()
+          weather_zone = Path("Source/ArcticWilderness/Private/ArcticWeatherZone.cpp").read_text()
+          game_mode = Path("Source/ArcticWilderness/Private/ArcticGameMode.cpp").read_text()
+          assert "GetWeatherAtLocation" in weather_header and "RegisterWeatherZone" in weather_header
+          assert "GetInfluenceAtLocation" in weather_zone and "BlendDistance" in weather_zone_header
+          assert "GetWeatherAtLocation" in weather and "BestPriority" in weather
+          assert "ConfigureZone(EArcticWeatherPreset::Blizzard" in game_mode
+          assert "ConfigureZone(EArcticWeatherPreset::Clear" in game_mode
+          assert "GetWeatherAtLocation" in snowfall and "LocalWeather.SnowfallIntensity" in snowfall
+          assert "GetWeatherAtLocation" in character and "LocalWeather.AirTemperatureC" in character
+          assert "GetWeatherAtLocation(Deposit.Center)" in valley
           assert "DefaultParticle.DefaultParticle" in character
           assert "UpdateGoggles(DeltaSeconds)" in character
           assert "RebuildGogglesMesh" in character and "CreateMeshSection_LinearColor" in character
@@ -122,7 +135,7 @@ jobs:
           assert "EstimatedIceThicknessCm" in valley and "GetAirTemperatureC" in valley
           assert "OnIceCrackGenerated" in valley and "IceCrackMesh" in valley_header
           assert "IceCrackCooldown" in valley_header and "IceStressAccumulator" in valley_header
-          print("Project metadata, regional weather presets/transitions, visibility fog, weather-scaled snowfall, snow accumulation, wind-shaped drifts, wind-responsive vegetation, tree snow shedding, forest shelter, first-person wind response, cold breath, goggles frost/snow/condensation, dynamic lake cracks, improved footprints, and displaced-snow trail prototype source checks passed.")
+          print("Project metadata, spatial weather zones, soft weather blending, local snowfall, player exposure, regional snow deposits, fog, weather presets/transitions, vegetation, ice cracks, footprints, and snow trails source checks passed.")
           PY
 
       - name: Check for accidental secrets
