@@ -28,6 +28,7 @@ AArcticPlayerCharacter::AArcticPlayerCharacter()
     bUseControllerRotationPitch = true;
     bUseControllerRotationYaw = true;
     bUseControllerRotationRoll = false;
+    GetMesh()->SetOwnerNoSee(true);
 
     GetCharacterMovement()->bOrientRotationToMovement = false;
     GetCharacterMovement()->MaxWalkSpeed = 360.0f;
@@ -647,10 +648,6 @@ void AArcticPlayerCharacter::UpdateMenuCamera(const float DeltaSeconds)
         CameraBoom->TargetArmLength = TargetArmLength;
         CameraBoom->SocketOffset = TargetSocketOffset;
         bMenuCameraTransitionActive = false;
-        if (bMenuCameraReturningToPlayer)
-        {
-            GetMesh()->SetOwnerNoSee(false);
-        }
     }
 }
 
