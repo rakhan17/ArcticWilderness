@@ -74,3 +74,8 @@ Use scalable effects and distance tiers. The first optimisation target is stable
 A native C++ UMG startup overlay is created after the player is possessed. It exposes exactly three top-level actions: Explore, Settings, and Credits. Explore dismisses the overlay and restores first-person movement; Settings reuses the supported mouse sensitivity, field-of-view, and overall graphics-quality controls; Credits opens a simple project credits page.
 
 The current menu is layered over the generated Arctic test valley. The intended cinematic cabin scene (interior, rocking chair, warm windows, chimney smoke, storm-lit trees, and authored ambience) is not yet built. The menu and settings have not yet been compiled or exercised in Unreal Editor.
+
+
+### Procedural cabin menu backdrop
+
+`AArcticMenuCabin` is spawned near the player's initial view direction while the startup overlay is open. It currently provides a low-poly cabin volume, pitched roof, front door and window framing, warm point lights, a chimney, simple rising smoke volumes, a porch rocking-chair assembly, and a small group of wind-swaying fir silhouettes. These are runtime primitive meshes using engine basic-shape assets; this is a functional greybox backdrop, not finished cabin art, authored smoke particles, or a cinematic camera sequence. The live valley snowfall remains active behind the menu.
