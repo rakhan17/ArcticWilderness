@@ -25,7 +25,7 @@ struct FArcticBreathPuff
  * Minimal first-person pawn foundation with keyboard and mouse fallback input.
  * Enhanced Input assets can replace these bindings as the settings UI is built.
  */
-UCLASS()
+UCLASS(config=Game)
 class ARCTICWILDERNESS_API AArcticPlayerCharacter : public ACharacter
 {
     GENERATED_BODY()
@@ -35,6 +35,10 @@ public:
 
     UCameraComponent* GetFirstPersonCamera() const { return FirstPersonCamera; }
     void ResumeFromPause();
+    float GetMouseSensitivity() const { return MouseSensitivity; }
+    float GetCameraFieldOfView() const { return CameraFieldOfView; }
+    void SetMouseSensitivity(float Value);
+    void SetCameraFieldOfView(float Value);
 
 protected:
     virtual void BeginPlay() override;
@@ -75,6 +79,12 @@ private:
 
     UPROPERTY(EditDefaultsOnly, Category = "Arctic|Wind", meta = (ClampMin = "0.0", ClampMax = "10.0"))
     float WindCameraDriftCentimeters = 1.8f;
+
+    UPROPERTY(Config, EditAnywhere, Category = "Settings|Controls", meta = (ClampMin = "0.2", ClampMax = "2.5"))
+    float MouseSensitivity = 1.0f;
+
+    UPROPERTY(Config, EditAnywhere, Category = "Settings|Graphics", meta = (ClampMin = "70.0", ClampMax = "110.0"))
+    float CameraFieldOfView = 90.0f;
 
     FVector CameraBaseLocation = FVector::ZeroVector;
     float PauseCameraArmLength = 0.0f;
