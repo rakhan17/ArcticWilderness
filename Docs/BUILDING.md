@@ -2,20 +2,25 @@
 
 ## Requirements
 
-- A compatible Unreal Engine 5 installation with macOS support.
+- Unreal Engine 5.6 with macOS support.
+- The Procedural Mesh Component plugin enabled in the engine installation.
 - Xcode and the matching Apple command-line tools.
 - Git LFS for large binary assets when they are introduced.
 - Sufficient free disk space for the engine, derived data, shaders, and packaged output.
 
+## Current prototype
+
+The project now creates an initial Arctic Test Valley at runtime through `AArcticGameMode`. The generated greybox includes a 1 km² heightfield mesh, a frozen lake plane, and combined low-poly conifer geometry. It is a technical layout prototype; no authored snow/ice materials, Niagara weather, menu, or packaged game is included yet.
+
 ## Local editor build
 
-1. Clone the repository.
-2. Run `git lfs install` before pulling large assets.
+1. Clone this repository.
+2. Run `git lfs install` before pulling large binary assets.
 3. Open `ArcticWilderness.uproject` in Unreal Editor.
-4. Generate Xcode project files if requested.
-5. Build the `ArcticWildernessEditor` target for the Mac platform.
+4. Allow Unreal to generate project files and compile the C++ module.
+5. Generate Xcode project files if requested, then build the `ArcticWildernessEditor` target.
 
-The project currently contains a code scaffold only. Maps, materials, Niagara systems, audio, and final UI assets are not present yet.
+The C++ changes have been committed to the repository but have **not** been compiled against Unreal Engine in this environment. Treat the first local/editor build as a compile verification step.
 
 ## GitHub Actions limitation
 
@@ -25,7 +30,7 @@ The current `build-macos.yml` workflow performs a preflight and only invokes Unr
 
 ## Packaging and distribution roadmap
 
-1. Establish a repeatable macOS Development build.
+1. Verify a repeatable macOS Development build.
 2. Add a Test/Shipping configuration and package the app.
 3. Sign with Developer ID and notarise for smoother Gatekeeper installation.
 4. Publish a DMG for first-time installation and a Sparkle-compatible update archive.
