@@ -40,7 +40,9 @@ namespace ArcticValley
         {
             const int32 A = BaseIndex + 1 + Side;
             const int32 B = BaseIndex + 1 + ((Side + 1) % Sides);
-            Triangles.Add(BaseIndex);\n            Triangles.Add(A);\n            Triangles.Add(B);
+            Triangles.Add(BaseIndex);
+            Triangles.Add(A);
+            Triangles.Add(B);
         }
     }
 
@@ -77,7 +79,12 @@ namespace ArcticValley
             const int32 B = BaseIndex + Next;
             const int32 C = BaseIndex + Sides + Next;
             const int32 D = BaseIndex + Sides + Side;
-            Triangles.Add(A);\n            Triangles.Add(B);\n            Triangles.Add(C);\n            Triangles.Add(A);\n            Triangles.Add(C);\n            Triangles.Add(D);
+            Triangles.Add(A);
+            Triangles.Add(B);
+            Triangles.Add(C);
+            Triangles.Add(A);
+            Triangles.Add(C);
+            Triangles.Add(D);
         }
     }
 }
@@ -174,7 +181,12 @@ void AArcticTestValley::BuildTerrain()
             const int32 B = A + 1;
             const int32 C = A + VerticesPerSide;
             const int32 D = C + 1;
-            Triangles.Add(A);\n            Triangles.Add(C);\n            Triangles.Add(B);\n            Triangles.Add(B);\n            Triangles.Add(C);\n            Triangles.Add(D);
+            Triangles.Add(A);
+            Triangles.Add(C);
+            Triangles.Add(B);
+            Triangles.Add(B);
+            Triangles.Add(C);
+            Triangles.Add(D);
         }
     }
 
@@ -197,12 +209,14 @@ void AArcticTestValley::BuildFrozenLake()
         FVector(CenterX + HalfLake, CenterY + HalfLake, Z)
     };
     TArray<int32> Triangles = { 0, 1, 2, 2, 1, 3 };
-    TArray<FVector> Normals;\n    Normals.Init(FVector::UpVector, 4);
+    TArray<FVector> Normals;
+    Normals.Init(FVector::UpVector, 4);
     TArray<FVector2D> UVs = {
         FVector2D(0.0f, 0.0f), FVector2D(1.0f, 0.0f),
         FVector2D(0.0f, 1.0f), FVector2D(1.0f, 1.0f)
     };
-    TArray<FLinearColor> Colors;\n    Colors.Init(FLinearColor(0.56f, 0.72f, 0.78f, 1.0f), 4);
+    TArray<FLinearColor> Colors;
+    Colors.Init(FLinearColor(0.56f, 0.72f, 0.78f, 1.0f), 4);
 
     LakeMesh->CreateMeshSection_LinearColor(0, Vertices, Triangles, Normals, UVs, Colors, {}, true);
 }
