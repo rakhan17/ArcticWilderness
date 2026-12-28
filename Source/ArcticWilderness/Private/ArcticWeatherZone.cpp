@@ -66,3 +66,9 @@ float AArcticWeatherZone::GetInfluenceAtLocation(const FVector& WorldLocation) c
     const float Fade = 1.0f - DistanceOutside / BlendDistance;
     return Fade * Fade * (3.0f - 2.0f * Fade);
 }
+
+void AArcticWeatherZone::ConfigureZone(const EArcticWeatherPreset Preset, const int32 InPriority)
+{
+    WeatherPreset = Preset;
+    Priority = FMath::Clamp(InPriority, 0, 100);
+}
