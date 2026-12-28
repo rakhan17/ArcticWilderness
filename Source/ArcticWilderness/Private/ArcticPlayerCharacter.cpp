@@ -2,8 +2,10 @@
 #include "ArcticFootprint.h"
 #include "ArcticSnowTrail.h"
 #include "ArcticWeatherSubsystem.h"
+#include "ArcticAudioEnvironment.h"
 
 #include "Camera/CameraComponent.h"
+#include "Kismet/GameplayStatics.h"
 #include "Components/ProceduralMeshComponent.h"
 #include "Materials/MaterialInterface.h"
 #include "UObject/ConstructorHelpers.h"
@@ -54,6 +56,16 @@ AArcticPlayerCharacter::AArcticPlayerCharacter()
     }
 }
 
+void AArcticPlayerCharacter::BeginPlay()
+{
+    Super::BeginPlay();
+    if (GetWorld())
+    {
+        AudioEnvironment = Cast<AArcticAudioEnvironment>(
+            UGameplayStatics::GetActorOfClass(GetWorld(), AArcticAudioEnvironment::StaticClass()));
+    }
+}
+
 void AArcticPlayerCharacter::Tick(const float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
@@ -90,6 +102,10 @@ void AArcticPlayerCharacter::Tick(const float DeltaSeconds)
                         + FVector(0.0f, 0.0f, 1.0f);
                     GetWorld()->SpawnActor<AArcticSnowTrail>(
                         AArcticSnowTrail::StaticClass(), TrailLocation, TrailRotation);
+                    if (AudioEnvironment.IsValid())
+                    {
+                        AudioEnvironment->PlaySnowTrail(GroundHit.ImpactPoint, HorizontalSpeed);
+                    }
                 }
             }
         }
@@ -113,6 +129,10 @@ void AArcticPlayerCharacter::Tick(const float DeltaSeconds)
                     const FVector FootprintLocation = GroundHit.ImpactPoint + FVector(0.0f, 0.0f, 1.2f);
                     GetWorld()->SpawnActor<AArcticFootprint>(
                         AArcticFootprint::StaticClass(), FootprintLocation, FootprintRotation);
+                    if (AudioEnvironment.IsValid())
+                    {
+                        AudioEnvironment->PlaySnowFootstep(GroundHit.ImpactPoint, HorizontalSpeed);
+                    }
                 }
 
                 bNextFootLeft = !bNextFootLeft;
