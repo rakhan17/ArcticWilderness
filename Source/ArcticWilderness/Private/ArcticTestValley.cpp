@@ -314,6 +314,10 @@ void AArcticTestValley::UpdateIceCracks(
         IceCrackCooldown = FMath::Lerp(2.2f, 0.85f, Stress);
         AddIceCrack(LocalPlayer, EstimatedIceThicknessCm);
         RebuildIceCrackMesh();
+        OnIceCrackGenerated(
+            EstimatedIceThicknessCm,
+            LakeMesh->GetComponentTransform().TransformPosition(LocalPlayer),
+            Stress);
     }
 }
 
@@ -327,7 +331,7 @@ void AArcticTestValley::AddIceCrack(const FVector& LocalStart, const float IceTh
     {
         FArcticIceCrack Crack;
         Crack.Width = FMath::Lerp(2.2f, 7.0f, Thinness) * Scale;
-        FVector Point(Start.X, Start.Y, 2.4f);
+        FVector Point(Start.X, Start.Y, -417.6f);
         Crack.Points.Add(Point);
         float Angle = InitialAngle;
 
@@ -344,7 +348,7 @@ void AArcticTestValley::AddIceCrack(const FVector& LocalStart, const float IceTh
         IceCracks.Add(MoveTemp(Crack));
     };
 
-    const FVector CrackStart(LocalStart.X + 11500.0f, LocalStart.Y + 13500.0f, 0.0f);
+    const FVector CrackStart(LocalStart.X + 11500.0f, LocalStart.Y + 13500.0f, -417.6f);
     BuildBranch(CrackStart, BaseAngle, SegmentCount, 1.0f);
 
     if (FMath::FRand() < 0.58f && IceCracks.Num() < 64)
