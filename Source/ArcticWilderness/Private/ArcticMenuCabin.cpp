@@ -37,12 +37,22 @@ AArcticMenuCabin::AArcticMenuCabin()
     AddPart(TEXT("RoofLeft"), CubeMesh.Object, FVector(-300, 0, 510), FVector(3.7f, 5.8f, 0.22f), FRotator(-25, 0, 0));
     AddPart(TEXT("RoofRight"), CubeMesh.Object, FVector(300, 0, 510), FVector(3.7f, 5.8f, 0.22f), FRotator(25, 0, 0));
     AddPart(TEXT("SnowRoofCap"), CubeMesh.Object, FVector(0, 0, 570), FVector(0.24f, 5.9f, 0.18f));
+    AddPart(TEXT("FrontEaveBeam"), CubeMesh.Object, FVector(610, 0, 420), FVector(0.22f, 5.25f, 0.18f));
+    AddPart(TEXT("LeftSideBeam"), CubeMesh.Object, FVector(-5, -505, 115), FVector(5.9f, 0.16f, 0.16f));
+    AddPart(TEXT("RightSideBeam"), CubeMesh.Object, FVector(-5, 505, 115), FVector(5.9f, 0.16f, 0.16f));
+    AddPart(TEXT("FrontDoorLintel"), CubeMesh.Object, FVector(620, 0, 355), FVector(0.18f, 1.08f, 0.16f));
+    AddPart(TEXT("DoorHandle"), SphereMesh.Object, FVector(632, -62, 170), FVector(0.07f, 0.07f, 0.07f));
 
     // Front facade details face the player spawn.
     AddPart(TEXT("FrontDoor"), CubeMesh.Object, FVector(608, 0, 175), FVector(0.12f, 0.92f, 1.75f));
     AddPart(TEXT("WindowFrameA"), CubeMesh.Object, FVector(610, -245, 320), FVector(0.12f, 0.88f, 0.72f));
     AddPart(TEXT("WindowFrameB"), CubeMesh.Object, FVector(610, 245, 320), FVector(0.12f, 0.88f, 0.72f));
+    AddPart(TEXT("WindowMullionA"), CubeMesh.Object, FVector(622, -245, 320), FVector(0.08f, 0.07f, 0.72f));
+    AddPart(TEXT("WindowMullionB"), CubeMesh.Object, FVector(622, 245, 320), FVector(0.08f, 0.07f, 0.72f));
+    AddPart(TEXT("WindowCrossbarA"), CubeMesh.Object, FVector(624, -245, 320), FVector(0.08f, 0.88f, 0.07f));
+    AddPart(TEXT("WindowCrossbarB"), CubeMesh.Object, FVector(624, 245, 320), FVector(0.08f, 0.88f, 0.07f));
     AddPart(TEXT("Chimney"), CylinderMesh.Object, FVector(-260, 310, 650), FVector(0.48f, 0.48f, 1.25f));
+    AddPart(TEXT("ChimneyCap"), CylinderMesh.Object, FVector(-260, 310, 777), FVector(0.62f, 0.62f, 0.12f));
 
     WindowLightA = CreateDefaultSubobject<UPointLightComponent>(TEXT("WarmWindowLightA"));
     WindowLightA->SetupAttachment(SceneRoot);
@@ -59,6 +69,18 @@ AArcticMenuCabin::AArcticMenuCabin()
     WindowLightB->SetIntensity(1800.0f);
     WindowLightB->SetAttenuationRadius(1800.0f);
     WindowLightB->SetLightColor(FLinearColor(1.0f, 0.58f, 0.27f));
+
+    // Covered porch, timber supports, short steps and simple snow banks.
+    AddPart(TEXT("PorchDeck"), CubeMesh.Object, FVector(735, 0, 55), FVector(2.25f, 3.2f, 0.18f));
+    AddPart(TEXT("PorchCanopy"), CubeMesh.Object, FVector(745, 0, 465), FVector(1.8f, 3.25f, 0.16f), FRotator(0, 0, 0));
+    AddPart(TEXT("PorchPostLeft"), CubeMesh.Object, FVector(820, -285, 255), FVector(0.13f, 0.13f, 2.1f));
+    AddPart(TEXT("PorchPostRight"), CubeMesh.Object, FVector(820, 285, 255), FVector(0.13f, 0.13f, 2.1f));
+    AddPart(TEXT("PorchRail"), CubeMesh.Object, FVector(825, 0, 155), FVector(0.12f, 2.85f, 0.12f));
+    AddPart(TEXT("PorchStepUpper"), CubeMesh.Object, FVector(875, 0, 18), FVector(0.48f, 1.25f, 0.12f));
+    AddPart(TEXT("PorchStepLower"), CubeMesh.Object, FVector(930, 0, -12), FVector(0.48f, 1.45f, 0.10f));
+    AddPart(TEXT("SnowBankLeft"), SphereMesh.Object, FVector(520, -590, 5), FVector(2.2f, 1.3f, 0.35f));
+    AddPart(TEXT("SnowBankRight"), SphereMesh.Object, FVector(500, 590, 5), FVector(2.0f, 1.5f, 0.32f));
+    AddPart(TEXT("SnowBankFront"), SphereMesh.Object, FVector(1010, 330, 2), FVector(1.8f, 1.0f, 0.28f));
 
     // A small porch chair, grouped around a pivot for a gentle rocking motion.
     RockingChairPivot = CreateDefaultSubobject<USceneComponent>(TEXT("RockingChairPivot"));
@@ -114,6 +136,19 @@ void AArcticMenuCabin::Tick(const float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     AnimationTime += DeltaSeconds;
 
+    if (WindowLightA)
+    {
+        const float FlickerA = 1.0f + 0.035f * FMath::Sin(AnimationTime * 2.7f)
+            + 0.018f * FMath::Sin(AnimationTime * 7.1f);
+        WindowLightA->SetIntensity(1800.0f * FlickerA);
+    }
+    if (WindowLightB)
+    {
+        const float FlickerB = 1.0f + 0.03f * FMath::Sin(AnimationTime * 2.2f + 1.4f)
+            + 0.015f * FMath::Sin(AnimationTime * 6.3f);
+        WindowLightB->SetIntensity(1800.0f * FlickerB);
+    }
+
     if (RockingChairPivot)
     {
         const float Rock = FMath::Sin(AnimationTime * 1.15f) * 2.8f;
@@ -134,7 +169,9 @@ void AArcticMenuCabin::Tick(const float DeltaSeconds)
         if (UStaticMeshComponent* Puff = SmokePuffs[Index])
         {
             const float Phase = FMath::Fmod(AnimationTime * 0.22f + Index * 0.31f, 1.0f);
-            const FVector Base(-260.0f - Index * 28.0f, 310.0f + Phase * 90.0f, 790.0f + Phase * 420.0f);
+            const float WindDrift = AnimationTime * 9.0f;
+            const FVector Base(-260.0f - Index * 28.0f - WindDrift,
+                310.0f + Phase * 90.0f + WindDrift * 0.35f, 790.0f + Phase * 420.0f);
             Puff->SetRelativeLocation(Base);
             const float Scale = 0.38f + Phase * 0.45f;
             Puff->SetRelativeScale3D(FVector(Scale, Scale, Scale * 1.25f));
