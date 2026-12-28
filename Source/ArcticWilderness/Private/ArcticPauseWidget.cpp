@@ -13,6 +13,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Blueprint/WidgetTree.h"
+#include "Styling/CoreStyle.h"
 
 void UArcticPauseWidget::NativeConstruct()
 {
