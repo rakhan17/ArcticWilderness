@@ -162,7 +162,9 @@ void UArcticPauseWidget::BuildExitConfirmation()
     MenuItems->ClearChildren();
 
     UTextBlock* Warning = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
-    Warning->SetText(FText::FromString(TEXT("LEAVE THE WILDERNESS?\n\nYour current session will end.")));
+    Warning->SetText(FText::FromString(TEXT("LEAVE THE WILDERNESS?
+
+Your current session will end.")));
     Warning->SetJustification(ETextJustify::Center);
     Warning->SetColorAndOpacity(FSlateColor(FLinearColor(0.88f, 0.91f, 0.95f)));
     MenuItems->AddChildToVerticalBox(Warning);
