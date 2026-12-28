@@ -74,6 +74,10 @@ jobs:
           assert "SetForestShelter" in weather and "FInterpTo" in weather
           assert "GetBaseWindSpeed" in weather_header and "ForestShelter" in weather_header
           assert "ShelterDensity" in valley and "SetForestShelter" in valley
+          assert "WindSpeed = Weather->GetBaseWindSpeed();" in valley
+          assert "GustIntensity = Weather->GetBaseGustIntensity();" in valley
+          assert "WindSpeed = Weather->GetWindSpeed();" not in valley
+          assert "GustIntensity = Weather->GetGustIntensity();" not in valley
           assert "GetForestShelter" in snowfall
           footprints = Path("Source/ArcticWilderness/Private/ArcticFootprint.cpp").read_text()
           character = Path("Source/ArcticWilderness/Private/ArcticPlayerCharacter.cpp").read_text()
