@@ -44,7 +44,7 @@ jobs:
               "Source/ArcticWilderness/ArcticWilderness.cpp",
               "Source/ArcticWilderness/Public/ArcticPlayerCharacter.h",
               "Source/ArcticWilderness/Private/ArcticPlayerCharacter.cpp",
-              "Source/ArcticWilderness/Public/ArcticPauseWidget.h",
+              "Source/ArcticWilderness/Public/ArcticPauseWidget.h",\n              "Source/ArcticWilderness/Public/ArcticMainMenuWidget.h",\n              "Source/ArcticWilderness/Private/ArcticMainMenuWidget.cpp",
               "Source/ArcticWilderness/Private/ArcticPauseWidget.cpp",
               "Source/ArcticWilderness/Public/ArcticGameMode.h",
               "Source/ArcticWilderness/Private/ArcticGameMode.cpp",
@@ -111,6 +111,14 @@ jobs:
           assert "bTickEvenWhenPaused = true" in character and "TogglePause" in character
           assert "UpdatePauseCamera" in character and "PauseBinding.bExecuteWhenPaused = true" in character
           assert "ResumeFromPause" in character and "UArcticPauseWidget" in character
+          main_menu = Path("Source/ArcticWilderness/Private/ArcticMainMenuWidget.cpp").read_text()
+          assert all(label in main_menu for label in ["EXPLORE", "SETTINGS", "CREDITS"])
+          assert "OnExploreClicked" in main_menu and "StartExploration" in main_menu
+          assert "OnSettingsClicked" in main_menu and "BuildSettingsPage" in main_menu
+          assert "OnCreditsClicked" in main_menu and "BuildCreditsPage" in main_menu
+          assert "CreateWidget<UArcticMainMenuWidget>" in character
+          assert "SetupPlayerInputComponent" in character and "MainMenuWidget->AddToViewport" in character
+          assert "StartExploration()" in character and "MainMenuWidget->RemoveFromParent()" in character
           pause_widget = Path("Source/ArcticWilderness/Private/ArcticPauseWidget.cpp").read_text()
           assert all(label in pause_widget for label in ["CONTINUE", "SETTINGS", "OUT", "CONFIRM OUT", "CANCEL"])
           assert "OnContinueClicked" in pause_widget and "OnSettingsClicked" in pause_widget
