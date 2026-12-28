@@ -21,7 +21,7 @@ Environmental systems share one authoritative weather state. Wind direction, spe
 
 ## Current implementation
 
-- `AArcticPlayerCharacter`: first-person camera, basic movement bindings, smoothed wind-driven camera lean/drift, a lightweight breath-puff mesh, a goggles overlay with frost/rim snow/condensation, alternating walking footprints, and high-speed grounded snow-trail spawning.
+- `AArcticPlayerCharacter`: first-person camera on a zero-length spring arm so controller look rotation stays separate from local wind-driven camera lean/drift; basic movement bindings, a lightweight breath-puff mesh, a goggles overlay with frost/rim snow/condensation, alternating walking footprints, and high-speed grounded snow-trail spawning.
 - `AArcticFootprint` and `AArcticSnowTrail`: non-colliding procedural imprints. Footprints form a compressed sole with a raised powder lip; faster movement forms a shallow trough with powder berms on either side. These are local visual meshes, not physical terrain displacement.
 - `UArcticWeatherSubsystem` and `AArcticWeatherZone`: shared weather presets plus registered soft-edged spatial zones. Location queries blend a zone preset against the global state using influence and priority. The test valley spawns a blizzard zone around the mountain and a clear-weather pocket in the lowland. Player wind/breath/goggles, camera-following snowfall, fog target, and snow deposits sample local weather; vegetation continues to use the ambient global wind.
 - `AArcticGameMode`: selects the first-person pawn, creates the initial test environment, spawns the central audio environment, and provides a player start when the map has none.
