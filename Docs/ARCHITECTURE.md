@@ -26,7 +26,7 @@ Environmental systems share one authoritative weather state. Wind direction, spe
 - `AArcticTestValley`: runtime-generated 1 km² terrain mesh, frozen lake plane, and combined low-poly conifer geometry.
 - `UArcticWeatherSubsystem`: shared wind direction, speed, and gust state exposed to Blueprint.
 
-The test valley is a geometry/layout greybox. It does not yet contain production landscape materials, realistic trees, dynamic snow, ice physics, or a complete lighting rig.
+The test valley is a geometry/layout greybox with a baseline polar sun, Sky Atmosphere, skylight capture, and height fog. It does not yet contain production landscape materials, realistic trees, dynamic snow, ice physics, or a finished cinematic lighting pass.
 
 ## First playable milestone: Arctic Test Valley
 
