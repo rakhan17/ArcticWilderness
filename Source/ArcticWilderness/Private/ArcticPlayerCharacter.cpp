@@ -648,6 +648,15 @@ void AArcticPlayerCharacter::UpdateMenuCamera(const float DeltaSeconds)
         CameraBoom->TargetArmLength = TargetArmLength;
         CameraBoom->SocketOffset = TargetSocketOffset;
         bMenuCameraTransitionActive = false;
+        if (bMenuCameraReturningToPlayer)
+        {
+            if (APlayerController* Controller = Cast<APlayerController>(GetController()))
+            {
+                Controller->SetIgnoreLookInput(false);
+                Controller->SetIgnoreMoveInput(false);
+            }
+            GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+        }
     }
 }
 
