@@ -92,6 +92,7 @@ void AArcticPlayerCharacter::Tick(const float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     UpdatePauseCamera(DeltaSeconds);
+    UpdateMenuCamera(DeltaSeconds);
     if (bPauseRequested || bPauseTransitionActive)
     {
         return;
@@ -522,6 +523,10 @@ void AArcticPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerIn
     if (APlayerController* Controller = Cast<APlayerController>(GetController()))
     {
         MainMenuWidget = CreateWidget<UArcticMainMenuWidget>(Controller, UArcticMainMenuWidget::StaticClass());
+        bMenuCameraTransitionActive = true;
+        bMenuCameraReturningToPlayer = false;
+        Controller->SetControlRotation(FRotator(-7.0f, 35.0f, 0.0f));
+        GetMesh()->SetOwnerNoSee(true);
         if (MainMenuWidget)
         {
             MainMenuWidget->AddToViewport(100);
@@ -584,6 +589,8 @@ void AArcticPlayerCharacter::StartExploration()
             MainMenuWidget = nullptr;
         }
         Controller->bShowMouseCursor = false;
+        bMenuCameraTransitionActive = true;
+        bMenuCameraReturningToPlayer = true;
         FInputModeGameOnly InputMode;
         InputMode.SetConsumeCaptureMouseDown(true);
         Controller->SetInputMode(InputMode);
@@ -614,6 +621,37 @@ void AArcticPlayerCharacter::ResumeFromPause()
     PlayerController->SetInputMode(FInputModeGameOnly());
     PlayerController->SetIgnoreMoveInput(false);
     PlayerController->SetIgnoreLookInput(false);
+}
+
+void AArcticPlayerCharacter::UpdateMenuCamera(const float DeltaSeconds)
+{
+    if (!bMenuCameraTransitionActive || !CameraBoom)
+    {
+        return;
+    }
+
+    const float TargetArmLength = bMenuCameraReturningToPlayer ? 0.0f : 900.0f;
+    const FVector TargetSocketOffset = bMenuCameraReturningToPlayer
+        ? FVector(0.0f, 0.0f, 64.0f)
+        : FVector(0.0f, 0.0f, 175.0f);
+
+    CameraBoom->TargetArmLength = FMath::FInterpTo(
+        CameraBoom->TargetArmLength, TargetArmLength, DeltaSeconds, 1.15f);
+    CameraBoom->SocketOffset = FMath::VInterpTo(
+        CameraBoom->SocketOffset, TargetSocketOffset, DeltaSeconds, 1.15f);
+
+    const bool bArmReached = FMath::IsNearlyEqual(CameraBoom->TargetArmLength, TargetArmLength, 2.0f);
+    const bool bOffsetReached = CameraBoom->SocketOffset.Equals(TargetSocketOffset, 2.0f);
+    if (bArmReached && bOffsetReached)
+    {
+        CameraBoom->TargetArmLength = TargetArmLength;
+        CameraBoom->SocketOffset = TargetSocketOffset;
+        bMenuCameraTransitionActive = false;
+        if (bMenuCameraReturningToPlayer)
+        {
+            GetMesh()->SetOwnerNoSee(false);
+        }
+    }
 }
 
 void AArcticPlayerCharacter::UpdatePauseCamera(const float DeltaSeconds)
