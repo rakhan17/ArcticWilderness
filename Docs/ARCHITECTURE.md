@@ -79,3 +79,8 @@ The current menu is layered over the generated Arctic test valley. The intended 
 ### Procedural cabin menu backdrop
 
 `AArcticMenuCabin` is spawned near the player's initial view direction while the startup overlay is open. It currently provides a low-poly cabin volume, pitched roof, front door and window framing, warm point lights, a chimney, simple rising smoke volumes, a porch rocking-chair assembly, and a small group of wind-swaying fir silhouettes. These are runtime primitive meshes using engine basic-shape assets; this is a functional greybox backdrop, not finished cabin art, authored smoke particles, or a cinematic camera sequence. The live valley snowfall remains active behind the menu.
+
+
+### Startup camera composition
+
+While the startup menu is open, the player camera eases backward on its spring arm and rises slightly to frame the cabin from a wider angle. The initial controller view is aligned toward the cabin; the first-person mesh is hidden from the owning camera. Selecting Explore eases the camera back to its first-person position before the transition finishes. This is a spring-arm camera move, not a separate authored cinematic camera or Sequencer shot.
