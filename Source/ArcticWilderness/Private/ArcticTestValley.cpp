@@ -341,11 +341,50 @@ void AArcticTestValley::Tick(const float DeltaSeconds)
     float WindSpeed = 480.0f;
     float GustIntensity = 0.32f;
 
-    if (const UArcticWeatherSubsystem* Weather = World->GetSubsystem<UArcticWeatherSubsystem>())
+    UArcticWeatherSubsystem* Weather = World->GetSubsystem<UArcticWeatherSubsystem>();
+    if (Weather)
     {
         WindDirection = Weather->GetWindDirection().GetSafeNormal2D();
         WindSpeed = Weather->GetWindSpeed();
         GustIntensity = Weather->GetGustIntensity();
+
+        // Estimate shelter from nearby trees, favouring trees on the upwind side.
+        float ShelterDensity = 0.0f;
+        const APawn* PlayerPawn = World->GetFirstPlayerController()
+            ? World->GetFirstPlayerController()->GetPawn()
+            : nullptr;
+        if (PlayerPawn)
+        {
+            const FVector PlayerLocation = PlayerPawn->GetActorLocation();
+            for (const UProceduralMeshComponent* Tree : WindTrees)
+            {
+                if (!IsValid(Tree))
+                {
+                    continue;
+                }
+
+                const FVector ToTree = Tree->GetComponentLocation() - PlayerLocation;
+                const float Distance = ToTree.Size2D();
+                if (Distance > 3600.0f || Distance < 1.0f)
+                {
+                    continue;
+                }
+
+                const float DistanceWeight = 1.0f - FMath::Clamp(Distance / 3600.0f, 0.0f, 1.0f);
+                const float UpwindAlignment = FVector::DotProduct(ToTree.GetSafeNormal2D(), WindDirection);
+                const float DirectionWeight = 0.30f + 0.70f * FMath::Max(0.0f, UpwindAlignment);
+                ShelterDensity += FMath::Square(DistanceWeight) * DirectionWeight;
+            }
+        }
+
+        const float TargetShelter = FMath::Clamp(ShelterDensity / 4.5f, 0.0f, 1.0f);
+        Weather->SetForestShelter(TargetShelter, DeltaSeconds);
+
+        // Read effective weather only after calculating shelter from the unsheltered base values.
+        WindSpeed = Weather->GetWindSpeed();
+        GustIntensity = Weather->GetGustIntensity();
+        const float Shelter = Weather->GetForestShelter();
+        HeightFog->FogDensity = 0.0035f * (1.0f - Shelter * 0.28f);
     }
 
     if (WindDirection.IsNearlyZero())
