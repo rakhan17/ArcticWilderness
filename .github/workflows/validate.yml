@@ -190,12 +190,22 @@ jobs:
           assert "RockingChairPivot" in menu_cabin and "SetRelativeRotation" in menu_cabin
           assert "AnimatedTrees" in menu_cabin and "SmokePuffs" in menu_cabin
           assert "WarmWindowLightA" in menu_cabin and "WarmWindowLightB" in menu_cabin
+          assert "PorchDeck" in menu_cabin and "PorchCanopy" in menu_cabin
+          assert "PorchPostLeft" in menu_cabin and "PorchRail" in menu_cabin
+          assert "WindowMullionA" in menu_cabin and "WindowCrossbarA" in menu_cabin
+          assert "ChimneyCap" in menu_cabin and "SnowBankFront" in menu_cabin
+          assert "FlickerA" in menu_cabin and "FlickerB" in menu_cabin
+          assert "WindDrift" in menu_cabin
           assert "SpawnActor<AArcticMenuCabin>" in game_mode
           assert "UpdateMenuCamera(DeltaSeconds)" in character
           assert "TargetArmLength = bMenuCameraReturningToPlayer ? 0.0f : 900.0f" in character
           assert "FInterpTo" in character and "VInterpTo" in character
           assert "SetControlRotation(FRotator(-7.0f, 35.0f, 0.0f))" in character
           assert "bMenuCameraTransitionActive = true" in character
+          assert "Controller->SetIgnoreMoveInput(true)" in character
+          assert "GetCharacterMovement()->DisableMovement()" in character
+          assert "Controller->SetIgnoreMoveInput(false)" in character
+          assert "GetCharacterMovement()->SetMovementMode(MOVE_Walking)" in character
           for source_path in ["Source/ArcticWilderness/Public/ArcticPlayerCharacter.h", "Source/ArcticWilderness/Private/ArcticPlayerCharacter.cpp", "Source/ArcticWilderness/Private/ArcticPauseWidget.cpp"]:
               assert "\\n" not in Path(source_path).read_text(), f"Literal escaped newline found in {source_path}"
           assert "ArcticMenuCabin.h" in game_mode
