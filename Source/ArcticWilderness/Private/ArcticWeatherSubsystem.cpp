@@ -1,4 +1,5 @@
 #include "ArcticWeatherSubsystem.h"
+#include "ArcticWeatherZone.h"
 
 void UArcticWeatherSubsystem::SetWeatherPreset(
     const EArcticWeatherPreset Preset,
@@ -99,4 +100,100 @@ void UArcticWeatherSubsystem::SetAirTemperatureC(const float TemperatureC)
 void UArcticWeatherSubsystem::SetSnowfallIntensity(const float Intensity)
 {
     SnowfallIntensity = FMath::Clamp(Intensity, 0.0f, 1.0f);
+}
+
+void UArcticWeatherSubsystem::RegisterWeatherZone(AArcticWeatherZone* Zone)
+{
+    if (IsValid(Zone))
+    {
+        WeatherZones.AddUnique(Zone);
+    }
+}
+
+void UArcticWeatherSubsystem::UnregisterWeatherZone(AArcticWeatherZone* Zone)
+{
+    WeatherZones.RemoveAll([Zone](const TWeakObjectPtr<AArcticWeatherZone>& Entry)
+    {
+        return !Entry.IsValid() || Entry.Get() == Zone;
+    });
+}
+
+FArcticWeatherSample UArcticWeatherSubsystem::GetWeatherAtLocation(const FVector& WorldLocation) const
+{
+    FArcticWeatherSample Sample;
+    Sample.WindDirection = WindDirection.GetSafeNormal2D();
+    Sample.WindSpeed = GetWindSpeed();
+    Sample.GustIntensity = GetGustIntensity();
+    Sample.AirTemperatureC = AirTemperatureC;
+    Sample.SnowfallIntensity = SnowfallIntensity;
+    Sample.Visibility = WeatherVisibility;
+
+    const AArcticWeatherZone* BestZone = nullptr;
+    float BestInfluence = 0.0f;
+    int32 BestPriority = MIN_int32;
+
+    for (const TWeakObjectPtr<AArcticWeatherZone>& Entry : WeatherZones)
+    {
+        const AArcticWeatherZone* Zone = Entry.Get();
+        if (!IsValid(Zone))
+        {
+            continue;
+        }
+        const float Influence = Zone->GetInfluenceAtLocation(WorldLocation);
+        if (Influence > 0.001f &&
+            (Zone->GetPriority() > BestPriority ||
+             (Zone->GetPriority() == BestPriority && Influence > BestInfluence)))
+        {
+            BestZone = Zone;
+            BestInfluence = Influence;
+            BestPriority = Zone->GetPriority();
+        }
+    }
+
+    if (!BestZone || BestInfluence <= 0.0f)
+    {
+        return Sample;
+    }
+
+    FVector ZoneWind(1.0f, 0.22f, 0.0f);
+    float ZoneSpeed = 320.0f;
+    float ZoneGust = 0.20f;
+    float ZoneTemperature = -18.0f;
+    float ZoneSnowfall = 0.32f;
+    float ZoneVisibility = 0.82f;
+
+    switch (BestZone->GetPreset())
+    {
+    case EArcticWeatherPreset::Clear:
+        ZoneWind = FVector(0.72f, 0.69f, 0.0f).GetSafeNormal();
+        ZoneSpeed = 110.0f; ZoneGust = 0.06f; ZoneTemperature = -13.0f;
+        ZoneSnowfall = 0.0f; ZoneVisibility = 1.0f;
+        break;
+    case EArcticWeatherPreset::LightSnow:
+        ZoneWind = FVector(1.0f, 0.22f, 0.0f).GetSafeNormal();
+        ZoneSpeed = 320.0f; ZoneGust = 0.20f; ZoneTemperature = -18.0f;
+        ZoneSnowfall = 0.32f; ZoneVisibility = 0.82f;
+        break;
+    case EArcticWeatherPreset::Snowfall:
+        ZoneWind = FVector(0.88f, -0.48f, 0.0f).GetSafeNormal();
+        ZoneSpeed = 540.0f; ZoneGust = 0.43f; ZoneTemperature = -21.0f;
+        ZoneSnowfall = 0.72f; ZoneVisibility = 0.56f;
+        break;
+    case EArcticWeatherPreset::Blizzard:
+        ZoneWind = FVector(0.54f, -0.84f, 0.0f).GetSafeNormal();
+        ZoneSpeed = 920.0f; ZoneGust = 0.92f; ZoneTemperature = -27.0f;
+        ZoneSnowfall = 1.0f; ZoneVisibility = 0.16f;
+        break;
+    default:
+        break;
+    }
+
+    Sample.WindDirection = FMath::Lerp(Sample.WindDirection, ZoneWind, BestInfluence).GetSafeNormal2D();
+    Sample.WindSpeed = FMath::Lerp(Sample.WindSpeed, ZoneSpeed, BestInfluence);
+    Sample.GustIntensity = FMath::Lerp(Sample.GustIntensity, ZoneGust, BestInfluence);
+    Sample.AirTemperatureC = FMath::Lerp(Sample.AirTemperatureC, ZoneTemperature, BestInfluence);
+    Sample.SnowfallIntensity = FMath::Lerp(Sample.SnowfallIntensity, ZoneSnowfall, BestInfluence);
+    Sample.Visibility = FMath::Lerp(Sample.Visibility, ZoneVisibility, BestInfluence);
+    Sample.ZoneInfluence = BestInfluence;
+    return Sample;
 }
