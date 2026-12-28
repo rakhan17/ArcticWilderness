@@ -1,0 +1,16 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.6",
+  "Category": "Games",
+  "Description": "A first-person Arctic wilderness nature simulator.",
+  "Modules": [
+    {
+      "Name": "ArcticWilderness",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ],
+  "TargetPlatforms": [
+    "Mac"
+  ]
+}
