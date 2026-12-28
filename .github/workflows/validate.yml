@@ -69,11 +69,17 @@ jobs:
           assert "UpdateFallingTreeSnow" in valley
           assert "FallingTreeSnowMesh" in valley
           assert "FallingSnowVelocities" in valley and "SnowSheddingCooldown" in valley
+          weather = Path("Source/ArcticWilderness/Private/ArcticWeatherSubsystem.cpp").read_text()
+          weather_header = Path("Source/ArcticWilderness/Public/ArcticWeatherSubsystem.h").read_text()
+          assert "SetForestShelter" in weather and "FInterpTo" in weather
+          assert "GetBaseWindSpeed" in weather_header and "ForestShelter" in weather_header
+          assert "ShelterDensity" in valley and "SetForestShelter" in valley
+          assert "GetForestShelter" in snowfall.read_text()
           footprints = Path("Source/ArcticWilderness/Private/ArcticFootprint.cpp").read_text()
           character = Path("Source/ArcticWilderness/Private/ArcticPlayerCharacter.cpp").read_text()
           assert "CreateMeshSection_LinearColor" in footprints
           assert "SpawnActor<AArcticFootprint>" in character
-          print("Project metadata, snowfall, snow drifts, wind-responsive vegetation, tree snow shedding, and footprint prototype source checks passed.")
+          print("Project metadata, snowfall, snow drifts, wind-responsive vegetation, tree snow shedding, forest shelter, and footprint prototype source checks passed.")
           PY
 
       - name: Check for accidental secrets
