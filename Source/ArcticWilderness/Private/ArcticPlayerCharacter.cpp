@@ -595,9 +595,9 @@ void AArcticPlayerCharacter::StartExploration()
         FInputModeGameOnly InputMode;
         InputMode.SetConsumeCaptureMouseDown(true);
         Controller->SetInputMode(InputMode);
-        Controller->SetIgnoreLookInput(false);
-        Controller->SetIgnoreMoveInput(false);
-        GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+        Controller->SetIgnoreLookInput(true);
+        Controller->SetIgnoreMoveInput(true);
+        GetCharacterMovement()->DisableMovement();
     }
 }
 
