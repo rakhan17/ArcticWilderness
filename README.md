@@ -95,3 +95,8 @@ No downloadable game build is available yet.
 ## Licensing
 
 The source-code license and the rights to game content are intentionally separate. See [LICENSE](LICENSE). Do not add third-party assets unless their license permits use and redistribution.
+
+
+### Startup menu status
+
+The project now includes a native C++ startup overlay with **EXPLORE**, **SETTINGS**, and **CREDITS**. Explore enters the live procedural test valley; Settings currently exposes mouse sensitivity, field of view, and overall graphics quality. The cinematic cabin menu environment is still planned work, not included in the current source prototype.
