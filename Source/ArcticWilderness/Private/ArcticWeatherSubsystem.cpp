@@ -13,3 +13,8 @@ void UArcticWeatherSubsystem::SetForestShelter(const float TargetShelter, const 
     // Smooth both entering and leaving the forest to avoid abrupt weather changes.
     ForestShelter = FMath::FInterpTo(ForestShelter, ClampedTarget, FMath::Max(0.0f, DeltaSeconds), 1.8f);
 }
+
+void UArcticWeatherSubsystem::SetAirTemperatureC(const float TemperatureC)
+{
+    AirTemperatureC = FMath::Clamp(TemperatureC, -80.0f, 20.0f);
+}
