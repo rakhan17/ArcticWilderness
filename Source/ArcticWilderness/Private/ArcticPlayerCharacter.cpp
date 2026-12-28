@@ -84,7 +84,7 @@ void AArcticPlayerCharacter::Tick(const float DeltaSeconds)
                 if (GetWorld()->LineTraceSingleByChannel(
                     GroundHit, TraceStart, TraceEnd, ECC_Visibility, QueryParams))
                 {
-                    const FRotator TrailRotation(0.0f, HorizontalVelocity.Rotation().Yaw, 0.0f);
+                    const FRotator TrailRotation(0.0f, HorizontalVelocity.Rotation().Yaw - 90.0f, 0.0f);
                     const FVector TrailLocation = GroundHit.ImpactPoint
                         - HorizontalVelocity.GetSafeNormal2D() * 72.0f
                         + FVector(0.0f, 0.0f, 1.0f);
@@ -109,7 +109,7 @@ void AArcticPlayerCharacter::Tick(const float DeltaSeconds)
                 if (GetWorld()->LineTraceSingleByChannel(
                     GroundHit, TraceStart, TraceEnd, ECC_Visibility, QueryParams))
                 {
-                    const FRotator FootprintRotation(0.0f, HorizontalVelocity.Rotation().Yaw, 0.0f);
+                    const FRotator FootprintRotation(0.0f, HorizontalVelocity.Rotation().Yaw - 90.0f, 0.0f);
                     const FVector FootprintLocation = GroundHit.ImpactPoint + FVector(0.0f, 0.0f, 1.2f);
                     GetWorld()->SpawnActor<AArcticFootprint>(
                         AArcticFootprint::StaticClass(), FootprintLocation, FootprintRotation);
