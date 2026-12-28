@@ -18,10 +18,22 @@ public:
     FVector GetWindDirection() const { return WindDirection; }
 
     UFUNCTION(BlueprintPure, Category = "Arctic|Weather")
-    float GetWindSpeed() const { return WindSpeed; }
+    float GetWindSpeed() const { return WindSpeed * (1.0f - ForestShelter * 0.68f); }
 
     UFUNCTION(BlueprintPure, Category = "Arctic|Weather")
-    float GetGustIntensity() const { return GustIntensity; }
+    float GetBaseWindSpeed() const { return WindSpeed; }
+
+    UFUNCTION(BlueprintPure, Category = "Arctic|Weather")
+    float GetGustIntensity() const { return GustIntensity * (1.0f - ForestShelter * 0.72f); }
+
+    UFUNCTION(BlueprintPure, Category = "Arctic|Weather")
+    float GetBaseGustIntensity() const { return GustIntensity; }
+
+    UFUNCTION(BlueprintPure, Category = "Arctic|Weather")
+    float GetForestShelter() const { return ForestShelter; }
+
+    UFUNCTION(BlueprintCallable, Category = "Arctic|Weather")
+    void SetForestShelter(float TargetShelter, float DeltaSeconds);
 
     UFUNCTION(BlueprintCallable, Category = "Arctic|Weather")
     void SetWindState(FVector Direction, float Speed, float Gust);
@@ -35,4 +47,7 @@ protected:
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Arctic|Weather", meta = (ClampMin = "0.0", ClampMax = "1.0"))
     float GustIntensity = 0.0f;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Arctic|Weather", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+    float ForestShelter = 0.0f;
 };
